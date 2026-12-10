@@ -1,0 +1,82 @@
+// SAGE Forum — profile & badges. Big avatar, light name, grey/ink stats,
+// accent-underlined tabs, badge cards. Values from _tokens.scss.
+.user-main {
+  .user-profile-avatar .avatar {
+    width: 128px;
+    height: 128px;
+  }
+
+  .user-profile-names .username {
+    font-size: var(--sage-size-topic-title);
+    font-weight: var(--sage-weight-body);
+  }
+
+  .user-profile-names .full-name {
+    font-size: 24px;
+    color: var(--sage-ink);
+  }
+}
+
+// Stats row: grey labels, ink values.
+.user-profile .user-stat {
+  .label {
+    color: var(--sage-table-head);
+  }
+
+  .value {
+    color: var(--sage-ink);
+  }
+}
+
+// Profile tabs: four equal columns, active gets a 2px accent underline.
+.user-navigation .nav-pills > li > a {
+  border-radius: 0;
+  background: transparent;
+  padding: 12px 0;
+  border-bottom: 2px solid transparent;
+
+  &.active {
+    color: var(--tertiary);
+    border-bottom-color: var(--tertiary);
+    background: transparent;
+  }
+}
+
+// --- Badge cards ---
+.badge-card,
+.user-badge {
+  background: var(--sage-paper);
+  border: 1px solid var(--primary-200);
+  border-radius: var(--border-radius);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  .badge-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .badge-card__title,
+  .name {
+    font-size: 22px;
+    font-weight: var(--sage-weight-body);
+  }
+
+  .badge-card__description,
+  .description {
+    font-size: var(--sage-size-body);
+    line-height: var(--sage-lh-body);
+    color: var(--sage-muted);
+  }
+}
+
+.badge-groups .badge-group-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sage-card-gap);
+}

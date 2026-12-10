@@ -1,0 +1,118 @@
+[
+  {
+    "name": "decide_near_dup",
+    "description": "Nearest neighbour distance 0.06 <= dup_max(0.10) -> near_dup band -> duplicate of that neighbour.",
+    "request": {
+      "draft": {"summary": "Bind XSUAA to a CAP app", "detail": "CAP needs an xsuaa binding and @sap/xssec", "action": "Add xsuaa to requires and bind"},
+      "neighbours": [
+        {"id": "ku_78009b174ad845ed7999c73cebe48f0f", "summary": "Binding XSUAA to a CAP service", "detail": "CAP requires an xsuaa service instance", "action": "Declare xsuaa in mta.yaml and bind", "domains": ["cap", "xsuaa"], "distance": 0.06},
+        {"id": "ku_9289941f8a4200fd6c05f11fab6bc867", "summary": "JWT validation", "detail": "...", "action": "...", "domains": ["cap"], "distance": 0.28}
+      ]
+    },
+    "response": {
+      "action": "duplicate",
+      "band": "near_dup",
+      "duplicate_of": "ku_78009b174ad845ed7999c73cebe48f0f",
+      "distance": 0.06,
+      "judge_used": false,
+      "react_steps": 0,
+      "reason": null
+    }
+  },
+  {
+    "name": "decide_novel",
+    "description": "Nearest distance 0.37 >= novel_min(0.30) -> novel band -> create, no judge needed.",
+    "request": {
+      "draft": {"summary": "Configure Joule skill routing", "detail": "Joule Studio skill scoping", "action": "Define skill with tenant scope"},
+      "neighbours": [
+        {"id": "ku_f2aee81c67e9e6a3e0feadc451f05d9f", "summary": "Deploy CAP to CF", "detail": "...", "action": "...", "domains": ["cap"], "distance": 0.37},
+        {"id": "ku_8ac1bf079a739265d4c51a4227a1fb20", "summary": "HANA HDI", "detail": "...", "action": "...", "domains": ["hana"], "distance": 0.44}
+      ]
+    },
+    "response": {
+      "action": "create",
+      "band": "novel",
+      "duplicate_of": null,
+      "distance": 0.37,
+      "judge_used": false,
+      "react_steps": 0,
+      "reason": null
+    }
+  },
+  {
+    "name": "decide_gray_judge_duplicate",
+    "description": "Nearest distance 0.18 in gray band (0.10-0.30) -> judge invoked -> judge says duplicate of index 0.",
+    "request": {
+      "draft": {"summary": "Validate JWT in a CAP handler", "detail": "check the incoming token", "action": "use @sap/xssec createSecurityContext"},
+      "neighbours": [
+        {"id": "ku_9289941f8a4200fd6c05f11fab6bc867", "summary": "JWT validation in CAP", "detail": "Validate the JWT against xsuaa", "action": "cds auth kind xsuaa", "domains": ["cap", "xsuaa"], "distance": 0.18},
+        {"id": "ku_78009b174ad845ed7999c73cebe48f0f", "summary": "Bind XSUAA", "detail": "...", "action": "...", "domains": ["cap", "xsuaa"], "distance": 0.26}
+      ]
+    },
+    "response": {
+      "action": "duplicate",
+      "band": "gray",
+      "duplicate_of": "ku_9289941f8a4200fd6c05f11fab6bc867",
+      "distance": 0.18,
+      "judge_used": true,
+      "react_steps": 0,
+      "reason": null
+    }
+  },
+  {
+    "name": "decide_gray_judge_create",
+    "description": "Gray band, judge decides these are different topics -> create.",
+    "request": {
+      "draft": {"summary": "Rotate XSUAA client secret without downtime", "detail": "zero-downtime secret rotation", "action": "add a second binding, roll, remove old"},
+      "neighbours": [
+        {"id": "ku_78009b174ad845ed7999c73cebe48f0f", "summary": "Bind XSUAA to a CAP app", "detail": "initial binding", "action": "add xsuaa and bind", "domains": ["cap", "xsuaa"], "distance": 0.21}
+      ]
+    },
+    "response": {
+      "action": "create",
+      "band": "gray",
+      "duplicate_of": null,
+      "distance": 0.21,
+      "judge_used": true,
+      "react_steps": 1,
+      "reason": null
+    }
+  },
+  {
+    "name": "decide_supersede_forces_create",
+    "description": "supersedes set -> dedup skipped entirely, forced create regardless of near distance.",
+    "request": {
+      "draft": {"summary": "Bind XSUAA to a CAP app (updated for new mta)", "detail": "refreshed guidance", "action": "use cds add xsuaa"},
+      "neighbours": [
+        {"id": "ku_78009b174ad845ed7999c73cebe48f0f", "summary": "Bind XSUAA to a CAP app", "detail": "...", "action": "...", "domains": ["cap", "xsuaa"], "distance": 0.04}
+      ],
+      "supersedes": "ku_78009b174ad845ed7999c73cebe48f0f"
+    },
+    "response": {
+      "action": "create",
+      "band": "n/a",
+      "duplicate_of": null,
+      "distance": 0.04,
+      "judge_used": false,
+      "react_steps": 0,
+      "reason": "supersede: dedup skipped"
+    }
+  },
+  {
+    "name": "decide_no_neighbours",
+    "description": "Empty neighbours -> nearest distance is null -> novel band -> create.",
+    "request": {
+      "draft": {"summary": "Brand new topic nobody has asked", "detail": "...", "action": "..."},
+      "neighbours": []
+    },
+    "response": {
+      "action": "create",
+      "band": "novel",
+      "duplicate_of": null,
+      "distance": null,
+      "judge_used": false,
+      "react_steps": 0,
+      "reason": null
+    }
+  }
+]

@@ -1,0 +1,1405 @@
+openapi: 3.1.0
+info:
+  title: SAGE Mechanisms Service (Contract C1)
+  version: 1.1.0-draft
+  description: 'Stateless compute service for SAGE-on-Discourse. NO DATABASE: every input
+
+    arrives in the request body; every response is a pure function of the request
+
+    (plus external LLM/embedder calls). The Discourse plugin (workstream B) owns all
+
+    persistence and orchestration — it calls these endpoints and writes results to
+
+    Discourse''s own Postgres.
+
+
+    DRAFT for the 1-2 Dec freeze. All constants copied from SAGE source
+
+    (sap_cq_ext/, mcp/governance.py, cq/sdk) on 2026-11-30 — see the companion
+
+    freeze-decisions note for the 7 open points (D1-D7). This file encodes the
+
+    RECOMMENDED resolution of each; change here only by 3-approval PR with a version bump.
+
+
+    Scoring convention: all candidate/neighbour closeness is COSINE DISTANCE
+
+    (pgvector `<=>`), lower = closer. There is no "similarity" field anywhere.
+
+    '
+servers:
+- url: http://sage-mechanisms:8090
+  description: 'in-cluster (C5 runtime: port 8090; all paths under /v1)'
+paths:
+  /v1/health:
+    get:
+      operationId: health
+      summary: Liveness probe + running versions
+      description: 'ok for liveness, plus the versions a consumer (benchmark, integration gate)
+
+        needs to know what produced a result: the contract version, the embed model
+
+        revision, and the judge model/deployment. C owns embedding compute (the recipe);
+
+        Discourse/B owns storing the vectors and the native HNSW index.
+
+        '
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - ok
+                properties:
+                  ok:
+                    type: boolean
+                    const: true
+                  contract_version:
+                    type: string
+                    description: C1 contract version
+                  embed_model:
+                    type: string
+                    description: e.g. bge-small-en-v1.5 + revision
+                  judge_model:
+                    type: string
+                    description: e.g. gpt-5-mini
+                  judge_deployment:
+                    type: string
+                    description: AI Core orchestration deployment id
+              examples:
+                health_ok:
+                  summary: Liveness + running versions. judge_model/deployment identify what produced
+                    judge results; no embed model (embedding is native to Discourse/B).
+                  value:
+                    ok: true
+                    contract_version: 1.1.0-draft
+                    embed_model: bge-small-en-v1.5
+                    judge_model: gpt-5-mini
+                    judge_deployment: d4de8e15737d9e06
+  /v1/embed:
+    post:
+      operationId: embed
+      summary: Embed a query or KU candidate(s) into 384-dim vector(s)
+      description: 'C owns the embed RECIPE (one place, Python, under the 0.999 bench test) so the
+
+        candidate space matches the corpus exactly. B stores the returned vectors and
+
+        runs the native Discourse HNSW index/search over them — C never stores a vector.
+
+        Recipe (intake/embed_recipe.py): KU side "\n\n".join([summary, detail, action]),
+
+        empty parts dropped, stripped, capped 2048 chars, NO prefix. Query side prepends
+
+        "Represent this sentence for searching relevant passages: ".
+
+        Single item -> one vector; {items:[...]} -> {vectors:[...]} same order (loader/re-embed).
+
+        '
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+              - $ref: '#/components/schemas/EmbedQueryRequest'
+              - $ref: '#/components/schemas/EmbedKuRequest'
+              - $ref: '#/components/schemas/EmbedBatchRequest'
+      responses:
+        '200':
+          description: one vector for a single item, or {vectors:[...]} for a batch
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/Vector'
+                - $ref: '#/components/schemas/EmbedBatchResponse'
+        '503':
+          $ref: '#/components/responses/Upstream'
+  /v1/judge:
+    post:
+      operationId: judge
+      summary: LLM judge over retrieved candidates; may abstain
+      description: 'Single AI Core LLM call (gpt-5-mini) reads candidates[:JUDGE_TOP_N(20)] and
+
+        returns the best 1-5, best first, or abstains (kept=[]). Fail-safe: on any
+
+        token/http/parse/timeout error returns the first 5 unjudged (abstained=false,
+
+        fail_safe=true). Wall-clock cap 25s (retrieval/judge.py).
+
+        '
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JudgeRequest'
+            examples:
+              judge_keeps_three:
+                summary: 'Normal case: 5 candidates, judge keeps 3 best-first, no abstain, no fail-safe.'
+                value:
+                  query: How do I authenticate a CAP service to XSUAA on BTP?
+                  candidates:
+                  - id: ku_78009b174ad845ed7999c73cebe48f0f
+                    summary: Bind XSUAA to a CAP app
+                    detail: CAP service needs an xsuaa service binding and @sap/xssec
+                    action: Add xsuaa to mta.yaml requires and bind
+                    domains:
+                    - cap
+                    - xsuaa
+                    - btp
+                    distance: 0.11
+                  - id: ku_9289941f8a4200fd6c05f11fab6bc867
+                    summary: JWT validation in CAP
+                    detail: Validate the incoming JWT against the xsuaa instance
+                    action: Use cds.env requires auth kind xsuaa
+                    domains:
+                    - cap
+                    - xsuaa
+                    distance: 0.14
+                  - id: ku_f2aee81c67e9e6a3e0feadc451f05d9f
+                    summary: Deploy CAP to Cloud Foundry
+                    detail: cf push with mta build
+                    action: mbt build then cf deploy
+                    domains:
+                    - cap
+                    - cloud foundry
+                    distance: 0.22
+                  - id: ku_8ac1bf079a739265d4c51a4227a1fb20
+                    summary: HANA cloud HDI container
+                    detail: unrelated persistence topic
+                    action: bind hdi-shared
+                    domains:
+                    - hana
+                    - cap
+                    distance: 0.31
+                  - id: ku_3adc6bdcad1df02f9dcef8d1061b00bf
+                    summary: Fiori launchpad setup
+                    detail: off topic
+                    action: configure launchpad
+                    domains:
+                    - fiori
+                    distance: 0.4
+                  top_n: 20
+              judge_abstains_out_of_scope:
+                summary: 'Out-of-scope query: candidates share words but none answers; judge returns FINAL:[]
+                  -> abstained=true, kept empty.'
+                value:
+                  query: What is the best pizza topping?
+                  candidates:
+                  - id: ku_78009b174ad845ed7999c73cebe48f0f
+                    summary: Bind XSUAA to a CAP app
+                    detail: '...'
+                    action: '...'
+                    domains:
+                    - cap
+                    - xsuaa
+                    distance: 0.52
+                  - id: ku_9289941f8a4200fd6c05f11fab6bc867
+                    summary: JWT validation in CAP
+                    detail: '...'
+                    action: '...'
+                    domains:
+                    - cap
+                    distance: 0.55
+                  top_n: 20
+              judge_fail_safe_fallback:
+                summary: 'LLM/token error forced the fallback: returns first <=5 unjudged, abstained=false,
+                  fail_safe=true.'
+                value:
+                  query: CAP xsuaa auth
+                  candidates:
+                  - id: ku_78009b174ad845ed7999c73cebe48f0f
+                    summary: Bind XSUAA to a CAP app
+                    detail: '...'
+                    action: '...'
+                    domains:
+                    - cap
+                    - xsuaa
+                    distance: 0.11
+                  - id: ku_9289941f8a4200fd6c05f11fab6bc867
+                    summary: JWT validation in CAP
+                    detail: '...'
+                    action: '...'
+                    domains:
+                    - cap
+                    distance: 0.14
+                  top_n: 20
+      responses:
+        '200':
+          description: kept candidate ids in rank order, or abstention
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JudgeResponse'
+              examples:
+                judge_keeps_three:
+                  summary: 'Normal case: 5 candidates, judge keeps 3 best-first, no abstain, no fail-safe.'
+                  value:
+                    abstained: false
+                    fail_safe: false
+                    kept:
+                    - id: ku_78009b174ad845ed7999c73cebe48f0f
+                      rank: 0
+                    - id: ku_9289941f8a4200fd6c05f11fab6bc867
+                      rank: 1
+                    - id: ku_f2aee81c67e9e6a3e0feadc451f05d9f
+                      rank: 2
+                judge_abstains_out_of_scope:
+                  summary: 'Out-of-scope query: candidates share words but none answers; judge returns
+                    FINAL:[] -> abstained=true, kept empty.'
+                  value:
+                    abstained: true
+                    fail_safe: false
+                    kept: []
+                judge_fail_safe_fallback:
+                  summary: 'LLM/token error forced the fallback: returns first <=5 unjudged, abstained=false,
+                    fail_safe=true.'
+                  value:
+                    abstained: false
+                    fail_safe: true
+                    kept:
+                    - id: ku_78009b174ad845ed7999c73cebe48f0f
+                      rank: 0
+                    - id: ku_9289941f8a4200fd6c05f11fab6bc867
+                      rank: 1
+  /v1/intake/gate:
+    post:
+      operationId: intakeGate
+      summary: Is this text SAP-relevant?
+      description: 'Regex product detection over the text; if 0 products (or weak-only
+
+        {IAS,SAP}) and escalation on, one yes/no LLM call. Fails OPEN (sap_relevant
+
+        true on LLM error). tags are NOT consumed (intake/sap_gate.py).
+
+        '
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GateRequest'
+            examples:
+              gate_strong_product:
+                summary: Text clearly names a strong SAP product (CAP, BTP) -> sap_relevant true, no LLM
+                  escalation.
+                value:
+                  text: How do I bind an XSUAA instance to a CAP service deployed on BTP Cloud Foundry?
+              gate_non_sap_rejected:
+                summary: No SAP product detected; LLM escalation says not SAP -> sap_relevant false.
+                value:
+                  text: How do I center a div in CSS using flexbox?
+              gate_weak_only_escalates_true:
+                summary: Only weak products {IAS, SAP} named -> escalate to LLM, which confirms SAP-relevant
+                  (fails open on ambiguity).
+                value:
+                  text: Our SAP landscape uses IAS for login; how should the token audience be configured?
+      responses:
+        '200':
+          description: relevance verdict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GateResponse'
+              examples:
+                gate_strong_product:
+                  summary: Text clearly names a strong SAP product (CAP, BTP) -> sap_relevant true, no
+                    LLM escalation.
+                  value:
+                    sap_relevant: true
+                    reason: ''
+                    detected_products:
+                    - CAP
+                    - XSUAA
+                    - BTP
+                    - Cloud Foundry
+                    escalated: false
+                gate_non_sap_rejected:
+                  summary: No SAP product detected; LLM escalation says not SAP -> sap_relevant false.
+                  value:
+                    sap_relevant: false
+                    reason: no SAP product detected
+                    detected_products: []
+                    escalated: true
+                gate_weak_only_escalates_true:
+                  summary: Only weak products {IAS, SAP} named -> escalate to LLM, which confirms SAP-relevant
+                    (fails open on ambiguity).
+                  value:
+                    sap_relevant: true
+                    reason: ''
+                    detected_products:
+                    - IAS
+                    - SAP
+                    escalated: true
+  /v1/intake/distill:
+    post:
+      operationId: intakeDistill
+      summary: Distill a Q&A into a tripartite insight
+      description: 'LLM produces {summary(<=500), detail(<=8000), action(<=2000)} — the cq
+
+        Insight, exactly three fields (intake/distill.py). domains are NOT produced
+
+        here; detected_products is echoed so the caller can assemble domains as
+
+        [*tags, *detected_products.lower()] (fallback ["sap"]). languages/frameworks
+
+        are not populated by distill today and are omitted (D1).
+
+        '
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DistillRequest'
+            examples:
+              distill_basic:
+                summary: Q&A distilled into the tripartite insight (3 fields only). detected_products
+                  echoed so caller builds domains.
+                value:
+                  question: How do I enable the discourse-solved plugin so accepted answers are marked?
+                  answer: Install discourse-solved, enable it in site settings, grant the category 'allow
+                    accepted answers', then users with TL2+ can mark a reply as the solution.
+                  tags:
+                  - discourse
+                  - configuration
+              distill_sap_product:
+                summary: 'SAP Q&A: products detected and echoed; caller will build domains = tags + products.lower().'
+                value:
+                  question: Why does my CAP app on Kyma return 401 when calling another service?
+                  answer: 'You need principal propagation: configure the destination with a JWT bearer
+                    token forwarding and ensure the XSUAA instance trusts the IAS issuer.'
+                  tags:
+                  - auth
+      responses:
+        '200':
+          description: the insight
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DistillResponse'
+              examples:
+                distill_basic:
+                  summary: Q&A distilled into the tripartite insight (3 fields only). detected_products
+                    echoed so caller builds domains.
+                  value:
+                    insight:
+                      summary: Enable discourse-solved to mark accepted answers
+                      detail: The discourse-solved plugin lets a topic have an accepted answer. It must
+                        be installed and enabled in site settings, and the category must allow accepted
+                        answers.
+                      action: Install discourse-solved, enable it in site settings, set the category to
+                        allow accepted answers; TL2+ users can then mark a reply as the solution.
+                    detected_products: []
+                distill_sap_product:
+                  summary: 'SAP Q&A: products detected and echoed; caller will build domains = tags +
+                    products.lower().'
+                  value:
+                    insight:
+                      summary: 'CAP-on-Kyma 401 on service-to-service call: use principal propagation'
+                      detail: A 401 between services usually means the caller's identity isn't propagated.
+                        The destination must forward the JWT bearer token and the XSUAA instance must
+                        trust the IAS issuer.
+                      action: Configure the destination for JWT bearer token forwarding (principal propagation)
+                        and establish trust between XSUAA and the IAS issuer.
+                    detected_products:
+                    - CAP
+                    - Kyma
+                    - XSUAA
+                    - IAS
+        '503':
+          $ref: '#/components/responses/Upstream'
+  /v1/intake/decide:
+    post:
+      operationId: intakeDecide
+      summary: create / merge(duplicate) / reject, given a draft and its neighbours
+      description: 'Band from nearest neighbour distance (intake/decide.py + config.py):
+
+        distance<=dup_max(0.10) -> near_dup -> duplicate; distance>=novel_min(0.30)
+
+        -> novel -> create; in between -> gray -> one judge call, then ReAct
+
+        (<=react_max_steps 3) if unsure. Neighbours arrive in the request (no DB).
+
+        If supersedes is set, force create (skip dedup).
+
+        '
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecideRequest'
+            examples:
+              decide_near_dup:
+                summary: Nearest neighbour distance 0.06 <= dup_max(0.10) -> near_dup band -> duplicate
+                  of that neighbour.
+                value:
+                  draft:
+                    summary: Bind XSUAA to a CAP app
+                    detail: CAP needs an xsuaa binding and @sap/xssec
+                    action: Add xsuaa to requires and bind
+                  neighbours:
+                  - id: ku_78009b174ad845ed7999c73cebe48f0f
+                    summary: Binding XSUAA to a CAP service
+                    detail: CAP requires an xsuaa service instance
+                    action: Declare xsuaa in mta.yaml and bind
+                    domains:
+                    - cap
+                    - xsuaa
+                    distance: 0.06
+                  - id: ku_9289941f8a4200fd6c05f11fab6bc867
+                    summary: JWT validation
+                    detail: '...'
+                    action: '...'
+                    domains:
+                    - cap
+                    distance: 0.28
+              decide_novel:
+                summary: Nearest distance 0.37 >= novel_min(0.30) -> novel band -> create, no judge needed.
+                value:
+                  draft:
+                    summary: Configure Joule skill routing
+                    detail: Joule Studio skill scoping
+                    action: Define skill with tenant scope
+                  neighbours:
+                  - id: ku_f2aee81c67e9e6a3e0feadc451f05d9f
+                    summary: Deploy CAP to CF
+                    detail: '...'
+                    action: '...'
+                    domains:
+                    - cap
+                    distance: 0.37
+                  - id: ku_8ac1bf079a739265d4c51a4227a1fb20
+                    summary: HANA HDI
+                    detail: '...'
+                    action: '...'
+                    domains:
+                    - hana
+                    distance: 0.44
+              decide_gray_judge_duplicate:
+                summary: Nearest distance 0.18 in gray band (0.10-0.30) -> judge invoked -> judge says
+                  duplicate of index 0.
+                value:
+                  draft:
+                    summary: Validate JWT in a CAP handler
+                    detail: check the incoming token
+                    action: use @sap/xssec createSecurityContext
+                  neighbours:
+                  - id: ku_9289941f8a4200fd6c05f11fab6bc867
+                    summary: JWT validation in CAP
+                    detail: Validate the JWT against xsuaa
+                    action: cds auth kind xsuaa
+                    domains:
+                    - cap
+                    - xsuaa
+                    distance: 0.18
+                  - id: ku_78009b174ad845ed7999c73cebe48f0f
+                    summary: Bind XSUAA
+                    detail: '...'
+                    action: '...'
+                    domains:
+                    - cap
+                    - xsuaa
+                    distance: 0.26
+              decide_gray_judge_create:
+                summary: Gray band, judge decides these are different topics -> create.
+                value:
+                  draft:
+                    summary: Rotate XSUAA client secret without downtime
+                    detail: zero-downtime secret rotation
+                    action: add a second binding, roll, remove old
+                  neighbours:
+                  - id: ku_78009b174ad845ed7999c73cebe48f0f
+                    summary: Bind XSUAA to a CAP app
+                    detail: initial binding
+                    action: add xsuaa and bind
+                    domains:
+                    - cap
+                    - xsuaa
+                    distance: 0.21
+              decide_supersede_forces_create:
+                summary: supersedes set -> dedup skipped entirely, forced create regardless of near distance.
+                value:
+                  draft:
+                    summary: Bind XSUAA to a CAP app (updated for new mta)
+                    detail: refreshed guidance
+                    action: use cds add xsuaa
+                  neighbours:
+                  - id: ku_78009b174ad845ed7999c73cebe48f0f
+                    summary: Bind XSUAA to a CAP app
+                    detail: '...'
+                    action: '...'
+                    domains:
+                    - cap
+                    - xsuaa
+                    distance: 0.04
+                  supersedes: ku_78009b174ad845ed7999c73cebe48f0f
+              decide_no_neighbours:
+                summary: Empty neighbours -> nearest distance is null -> novel band -> create.
+                value:
+                  draft:
+                    summary: Brand new topic nobody has asked
+                    detail: '...'
+                    action: '...'
+                  neighbours: []
+      responses:
+        '200':
+          description: the decision
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DecideResponse'
+              examples:
+                decide_near_dup:
+                  summary: Nearest neighbour distance 0.06 <= dup_max(0.10) -> near_dup band -> duplicate
+                    of that neighbour.
+                  value:
+                    action: duplicate
+                    band: near_dup
+                    duplicate_of: ku_78009b174ad845ed7999c73cebe48f0f
+                    distance: 0.06
+                    judge_used: false
+                    react_steps: 0
+                    reason: null
+                decide_novel:
+                  summary: Nearest distance 0.37 >= novel_min(0.30) -> novel band -> create, no judge
+                    needed.
+                  value:
+                    action: create
+                    band: novel
+                    duplicate_of: null
+                    distance: 0.37
+                    judge_used: false
+                    react_steps: 0
+                    reason: null
+                decide_gray_judge_duplicate:
+                  summary: Nearest distance 0.18 in gray band (0.10-0.30) -> judge invoked -> judge says
+                    duplicate of index 0.
+                  value:
+                    action: duplicate
+                    band: gray
+                    duplicate_of: ku_9289941f8a4200fd6c05f11fab6bc867
+                    distance: 0.18
+                    judge_used: true
+                    react_steps: 0
+                    reason: null
+                decide_gray_judge_create:
+                  summary: Gray band, judge decides these are different topics -> create.
+                  value:
+                    action: create
+                    band: gray
+                    duplicate_of: null
+                    distance: 0.21
+                    judge_used: true
+                    react_steps: 1
+                    reason: null
+                decide_supersede_forces_create:
+                  summary: supersedes set -> dedup skipped entirely, forced create regardless of near
+                    distance.
+                  value:
+                    action: create
+                    band: n/a
+                    duplicate_of: null
+                    distance: 0.04
+                    judge_used: false
+                    react_steps: 0
+                    reason: 'supersede: dedup skipped'
+                decide_no_neighbours:
+                  summary: Empty neighbours -> nearest distance is null -> novel band -> create.
+                  value:
+                    action: create
+                    band: novel
+                    duplicate_of: null
+                    distance: null
+                    judge_used: false
+                    react_steps: 0
+                    reason: null
+  /v1/edits/classify:
+    post:
+      operationId: editsClassify
+      summary: '[v0/unstable] Classify a KU edit as cosmetic or substantive, per field (C6)'
+      description: 'v0 — this is the ONE endpoint with no existing SAGE source to copy; the plan
+
+        marks C6 "new code". Shape is a best guess and may move as C6 is built, so it
+
+        is exempt from the full 3-approval version bump until C6 lands (then it freezes).
+
+        Judges each changed field. Tag rules are fixed (not LLM): a domain tag added
+
+        is substantive; a domain tag removed is scope-narrow; a pattern tag change is
+
+        metadata. overall is substantive if any field is substantive.
+
+        '
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditClassifyRequest'
+            examples:
+              edit_cosmetic_only:
+                summary: '[v0] Only a typo fix in detail; no semantic change. overall cosmetic.'
+                value:
+                  before:
+                    summary: Bind XSUAA to a CAP app
+                    detail: CAP needs an xsuaa bindng and @sap/xssec
+                    action: Add xsuaa to requires and bind
+                    domains:
+                    - cap
+                    - xsuaa
+                  after:
+                    summary: Bind XSUAA to a CAP app
+                    detail: CAP needs an xsuaa binding and @sap/xssec
+                    action: Add xsuaa to requires and bind
+                    domains:
+                    - cap
+                    - xsuaa
+              edit_substantive_action:
+                summary: '[v0] The action step changed meaningfully (different procedure). overall substantive.'
+                value:
+                  before:
+                    summary: Rotate XSUAA secret
+                    detail: rotate the client secret
+                    action: delete the binding and recreate it
+                    domains:
+                    - xsuaa
+                  after:
+                    summary: Rotate XSUAA secret
+                    detail: rotate the client secret
+                    action: add a second binding, roll traffic, then remove the old binding (zero downtime)
+                    domains:
+                    - xsuaa
+              edit_tag_rules:
+                summary: '[v0] Fixed tag rules: domain added=substantive, domain removed=scope-narrow,
+                  pattern change=metadata. overall is substantive because a domain was added.'
+                value:
+                  before:
+                    domains:
+                    - cap
+                    pattern: how-to
+                  after:
+                    domains:
+                    - cap
+                    - kyma
+                    pattern: troubleshooting
+      responses:
+        '200':
+          description: per-field + overall verdict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditClassifyResponse'
+              examples:
+                edit_cosmetic_only:
+                  summary: '[v0] Only a typo fix in detail; no semantic change. overall cosmetic.'
+                  value:
+                    overall: cosmetic
+                    per_field:
+                      detail: cosmetic
+                edit_substantive_action:
+                  summary: '[v0] The action step changed meaningfully (different procedure). overall substantive.'
+                  value:
+                    overall: substantive
+                    per_field:
+                      action: substantive
+                edit_tag_rules:
+                  summary: '[v0] Fixed tag rules: domain added=substantive, domain removed=scope-narrow,
+                    pattern change=metadata. overall is substantive because a domain was added.'
+                  value:
+                    overall: substantive
+                    per_field:
+                      domains: substantive
+                      pattern: metadata
+  /v1/confidence:
+    post:
+      operationId: confidence
+      summary: Effective confidence + freshness + contested for a KU
+      description: 'Pure math over the unit state passed in (mcp/governance.py).
+
+        effective = clamp01(stored*decay(age) + provenance_bonus + usage_term).
+
+        decay: age<=grace(30d)->1; else floor(0.60)+(1-floor)*0.5^((age-grace)/halflife(180d)).
+
+        provenance_bonus = 0.10*((1-0.30)*s/(s+3) + 0.30*e/(e+3)), s/e = distinct by/env.
+
+        usage_term = 0.10*tanh((accepted+applications-rejected)/5.0); 0 if usage omitted.
+
+        freshness: age<=90 fresh, >=365 stale, else aging. contested: has evidence/
+
+        confirmations AND flags. usage is OPTIONAL — include it to fold the retrieval
+
+        ranking term into the same number (D2); omit for the panel-only value.
+
+        '
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfidenceRequest'
+            examples:
+              confidence_fresh_single_evidence:
+                summary: Fresh (age 10d <= grace 30d -> decay 1.0), one evidence item, no usage, no flags.
+                  effective=clamp(0.6*1.0 + prov 0.025) = 0.625. All values computed from governance.py
+                  formula.
+                value:
+                  stored: 0.6
+                  confirmations: 1
+                  first_observed: '2026-11-20T00:00:00+00:00'
+                  last_confirmed: '2026-11-20T00:00:00+00:00'
+                  evidence:
+                  - tier: tested
+                    by: i586826
+                    env: BTP CF
+                    at: '2026-11-20T00:00:00+00:00'
+                  flags: []
+                  now: '2026-11-30T00:00:00+00:00'
+              confidence_aging_with_usage:
+                summary: Aging (age 200d -> decay 0.8079), two submitters/two envs (prov 0.04), usage
+                  accepted4+applications2-rejected1 net5 (usage_term +0.0762). effective=clamp(0.7*0.8079
+                  + 0.04 + 0.0762) = 0.6817.
+                value:
+                  stored: 0.7
+                  confirmations: 3
+                  first_observed: '2026-04-14T00:00:00+00:00'
+                  last_confirmed: '2026-05-14T00:00:00+00:00'
+                  evidence:
+                  - tier: applied
+                    by: a
+                    env: S/4 2023
+                    at: '2026-05-14T00:00:00+00:00'
+                  - tier: tested
+                    by: b
+                    env: CAP Kyma
+                    at: '2026-04-14T00:00:00+00:00'
+                  flags: []
+                  usage:
+                    accepted: 4
+                    applications: 2
+                    rejected: 1
+                  now: '2026-11-30T00:00:00+00:00'
+              confidence_stale_contested_negative_usage:
+                summary: Stale (age 400d >= 365 -> decay 0.6962), contested (has evidence AND flags),
+                  net-negative usage (applications1-rejected5 net-4 -> -0.0664). effective=clamp(0.55*0.6962
+                  + 0.025 - 0.0664) = 0.3415.
+                value:
+                  stored: 0.55
+                  confirmations: 1
+                  first_observed: '2025-10-26T00:00:00+00:00'
+                  last_confirmed: '2025-10-26T00:00:00+00:00'
+                  evidence:
+                  - tier: reasoned
+                    by: a
+                    env: old
+                    at: '2025-10-26T00:00:00+00:00'
+                  flags:
+                  - reason: stale
+                  - reason: incorrect
+                  usage:
+                    accepted: 0
+                    applications: 1
+                    rejected: 5
+                  now: '2026-11-30T00:00:00+00:00'
+              confidence_no_evidence_no_usage:
+                summary: No evidence at all -> newest_ts null -> decay uses FLOOR 0.60, prov 0, usage
+                  omitted. effective=clamp(0.5*0.60) = 0.30. freshness stale (no timestamp).
+                value:
+                  stored: 0.5
+                  confirmations: 1
+                  first_observed: null
+                  last_confirmed: null
+                  evidence: []
+                  flags: []
+                  now: '2026-11-30T00:00:00+00:00'
+      responses:
+        '200':
+          description: governance signals
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfidenceResponse'
+              examples:
+                confidence_fresh_single_evidence:
+                  summary: Fresh (age 10d <= grace 30d -> decay 1.0), one evidence item, no usage, no
+                    flags. effective=clamp(0.6*1.0 + prov 0.025) = 0.625. All values computed from governance.py
+                    formula.
+                  value:
+                    effective: 0.625
+                    freshness: fresh
+                    age_days: 10.0
+                    decay_factor: 1.0
+                    provenance_bonus: 0.025
+                    usage_term: 0.0
+                    contested: false
+                    verification:
+                      distinct_submitters: 1
+                      distinct_envs: 1
+                      tier_counts:
+                        tested: 1
+                      total: 1
+                    contested_detail:
+                      evidence_count: 1
+                      flag_count: 0
+                      flag_reasons: {}
+                confidence_aging_with_usage:
+                  summary: Aging (age 200d -> decay 0.8079), two submitters/two envs (prov 0.04), usage
+                    accepted4+applications2-rejected1 net5 (usage_term +0.0762). effective=clamp(0.7*0.8079
+                    + 0.04 + 0.0762) = 0.6817.
+                  value:
+                    effective: 0.6817
+                    freshness: aging
+                    age_days: 200.0
+                    decay_factor: 0.8079
+                    provenance_bonus: 0.04
+                    usage_term: 0.0762
+                    contested: false
+                    verification:
+                      distinct_submitters: 2
+                      distinct_envs: 2
+                      tier_counts:
+                        applied: 1
+                        tested: 1
+                      total: 2
+                    contested_detail:
+                      evidence_count: 2
+                      flag_count: 0
+                      flag_reasons: {}
+                confidence_stale_contested_negative_usage:
+                  summary: Stale (age 400d >= 365 -> decay 0.6962), contested (has evidence AND flags),
+                    net-negative usage (applications1-rejected5 net-4 -> -0.0664). effective=clamp(0.55*0.6962
+                    + 0.025 - 0.0664) = 0.3415.
+                  value:
+                    effective: 0.3415
+                    freshness: stale
+                    age_days: 400.0
+                    decay_factor: 0.6962
+                    provenance_bonus: 0.025
+                    usage_term: -0.0664
+                    contested: true
+                    verification:
+                      distinct_submitters: 1
+                      distinct_envs: 1
+                      tier_counts:
+                        reasoned: 1
+                      total: 1
+                    contested_detail:
+                      evidence_count: 1
+                      flag_count: 2
+                      flag_reasons:
+                        stale: 1
+                        incorrect: 1
+                confidence_no_evidence_no_usage:
+                  summary: No evidence at all -> newest_ts null -> decay uses FLOOR 0.60, prov 0, usage
+                    omitted. effective=clamp(0.5*0.60) = 0.30. freshness stale (no timestamp).
+                  value:
+                    effective: 0.3
+                    freshness: stale
+                    age_days: null
+                    decay_factor: 0.6
+                    provenance_bonus: 0.0
+                    usage_term: 0.0
+                    contested: false
+                    verification:
+                      distinct_submitters: 0
+                      distinct_envs: 0
+                      tier_counts: {}
+                      total: 0
+                    contested_detail:
+                      evidence_count: 0
+                      flag_count: 0
+                      flag_reasons: {}
+components:
+  responses:
+    Upstream:
+      description: an upstream LLM/embedder call failed (not a client error)
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              detail:
+                type: string
+  schemas:
+    Vector:
+      type: array
+      minItems: 384
+      maxItems: 384
+      items:
+        type: number
+        format: float
+    EmbedQueryRequest:
+      type: object
+      required:
+      - kind
+      - text
+      properties:
+        kind:
+          type: string
+          const: query
+        text:
+          type: string
+    EmbedKuRequest:
+      type: object
+      required:
+      - kind
+      - ku
+      properties:
+        kind:
+          type: string
+          const: ku
+        ku:
+          $ref: '#/components/schemas/Insight'
+    EmbedBatchRequest:
+      type: object
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          minItems: 1
+          items:
+            oneOf:
+            - $ref: '#/components/schemas/EmbedQueryRequest'
+            - $ref: '#/components/schemas/EmbedKuRequest'
+    EmbedBatchResponse:
+      type: object
+      required:
+      - vectors
+      properties:
+        vectors:
+          type: array
+          description: one vector per input item, same order
+          items:
+            $ref: '#/components/schemas/Vector'
+    Insight:
+      type: object
+      required:
+      - summary
+      - detail
+      - action
+      properties:
+        summary:
+          type: string
+          maxLength: 500
+        detail:
+          type: string
+          maxLength: 8000
+        action:
+          type: string
+          maxLength: 2000
+    DetectedProduct:
+      type: string
+      description: canonical SAP product names detected by the gate (intake/sap_gate.py, 27)
+      enum:
+      - BTP
+      - CAP
+      - ABAP
+      - LeanIX
+      - S/4HANA
+      - HANA
+      - Fiori
+      - UI5
+      - Datasphere
+      - Integration Suite
+      - Build
+      - Gateway
+      - IAS
+      - XSUAA
+      - SuccessFactors
+      - Ariba
+      - Concur
+      - SAC
+      - Kyma
+      - Cloud Foundry
+      - Joule
+      - AI Core
+      - Cloud SDK
+      - Hyperspace
+      - SAP
+    EvidenceItem:
+      type: object
+      description: one entry of extensions["cq:evidence"]
+      required:
+      - tier
+      properties:
+        tier:
+          type: string
+          enum:
+          - tested
+          - applied
+          - reasoned
+        by:
+          type: string
+          description: submitter handle
+        env:
+          type: string
+        at:
+          type: string
+          format: date-time
+    Flag:
+      type: object
+      required:
+      - reason
+      properties:
+        reason:
+          type: string
+          enum:
+          - stale
+          - incorrect
+          - duplicate
+        detail:
+          type: string
+          maxLength: 1000
+        duplicate_of:
+          type: string
+          pattern: ^ku_[0-9a-f]{32}$
+    Candidate:
+      type: object
+      description: a retrieved neighbour. distance = cosine distance, lower=closer.
+      required:
+      - id
+      - summary
+      - detail
+      - action
+      - domains
+      - distance
+      properties:
+        id:
+          type: string
+          pattern: ^ku_[0-9a-f]{32}$
+        summary:
+          type: string
+        detail:
+          type: string
+        action:
+          type: string
+        domains:
+          type: array
+          items:
+            type: string
+        distance:
+          type: number
+          format: float
+          description: cosine distance (>=0)
+    JudgeRequest:
+      type: object
+      required:
+      - query
+      - candidates
+      properties:
+        query:
+          type: string
+        candidates:
+          type: array
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/Candidate'
+        top_n:
+          type: integer
+          default: 20
+    JudgeResponse:
+      type: object
+      required:
+      - abstained
+      - kept
+      - fail_safe
+      properties:
+        abstained:
+          type: boolean
+          description: true iff the LLM returned FINAL:[]
+        fail_safe:
+          type: boolean
+          description: true iff an error forced subset[:5]
+        kept:
+          type: array
+          maxItems: 5
+          items:
+            type: object
+            required:
+            - id
+            - rank
+            properties:
+              id:
+                type: string
+                pattern: ^ku_[0-9a-f]{32}$
+              rank:
+                type: integer
+                minimum: 0
+    GateRequest:
+      type: object
+      required:
+      - text
+      properties:
+        text:
+          type: string
+          description: usually question + "\n\n" + answer
+    GateResponse:
+      type: object
+      required:
+      - sap_relevant
+      - detected_products
+      properties:
+        sap_relevant:
+          type: boolean
+        reason:
+          type: string
+        detected_products:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetectedProduct'
+        escalated:
+          type: boolean
+          description: true iff the yes/no LLM was invoked
+    DistillRequest:
+      type: object
+      required:
+      - question
+      - answer
+      properties:
+        question:
+          type: string
+          minLength: 1
+        answer:
+          type: string
+          minLength: 1
+        tags:
+          type: array
+          items:
+            type: string
+          description: echoed into domains by caller
+    DistillResponse:
+      type: object
+      required:
+      - insight
+      - detected_products
+      properties:
+        insight:
+          $ref: '#/components/schemas/Insight'
+        detected_products:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetectedProduct'
+    DecideRequest:
+      type: object
+      required:
+      - draft
+      - neighbours
+      properties:
+        draft:
+          $ref: '#/components/schemas/Insight'
+        neighbours:
+          type: array
+          description: nearest-first (ascending distance), typically top_k=8
+          items:
+            $ref: '#/components/schemas/Candidate'
+        supersedes:
+          type: string
+          pattern: ^ku_[0-9a-f]{32}$
+          description: if set, force create (skip dedup)
+    DecideResponse:
+      type: object
+      required:
+      - action
+      - band
+      properties:
+        action:
+          type: string
+          enum:
+          - create
+          - duplicate
+          - rejected_non_sap
+        band:
+          type: string
+          enum:
+          - near_dup
+          - gray
+          - novel
+          - n/a
+        duplicate_of:
+          type:
+          - string
+          - 'null'
+          pattern: ^ku_[0-9a-f]{32}$
+        distance:
+          type:
+          - number
+          - 'null'
+          format: float
+        judge_used:
+          type: boolean
+          default: false
+        react_steps:
+          type: integer
+          default: 0
+        reason:
+          type:
+          - string
+          - 'null'
+    FieldChange:
+      type: object
+      description: before/after of the mutable KU fields
+      properties:
+        summary:
+          type: string
+        detail:
+          type: string
+        action:
+          type: string
+        domains:
+          type: array
+          items:
+            type: string
+        languages:
+          type: array
+          items:
+            type: string
+        frameworks:
+          type: array
+          items:
+            type: string
+        pattern:
+          type: string
+    EditClassifyRequest:
+      type: object
+      required:
+      - before
+      - after
+      properties:
+        before:
+          $ref: '#/components/schemas/FieldChange'
+        after:
+          $ref: '#/components/schemas/FieldChange'
+    EditClassifyResponse:
+      type: object
+      required:
+      - overall
+      - per_field
+      properties:
+        overall:
+          type: string
+          enum:
+          - cosmetic
+          - substantive
+        per_field:
+          type: object
+          additionalProperties:
+            type: string
+            enum:
+            - cosmetic
+            - substantive
+            - scope-narrow
+            - metadata
+    ConfidenceRequest:
+      type: object
+      required:
+      - stored
+      - now
+      properties:
+        stored:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+          description: evidence.confidence
+        confirmations:
+          type: integer
+          default: 1
+        first_observed:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        last_confirmed:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/EvidenceItem'
+        flags:
+          type: array
+          items:
+            $ref: '#/components/schemas/Flag'
+        usage:
+          type: object
+          description: optional; folds the retrieval usage_term into effective (D2)
+          properties:
+            accepted:
+              type: integer
+              default: 0
+            applications:
+              type: integer
+              default: 0
+            rejected:
+              type: integer
+              default: 0
+        now:
+          type: string
+          format: date-time
+    ConfidenceResponse:
+      type: object
+      required:
+      - effective
+      - freshness
+      - contested
+      properties:
+        effective:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 1
+        freshness:
+          type: string
+          enum:
+          - fresh
+          - aging
+          - stale
+        age_days:
+          type:
+          - number
+          - 'null'
+          format: float
+        decay_factor:
+          type: number
+          format: float
+        provenance_bonus:
+          type: number
+          format: float
+        usage_term:
+          type: number
+          format: float
+          description: 0 when usage omitted
+        contested:
+          type: boolean
+        verification:
+          type: object
+          properties:
+            distinct_submitters:
+              type: integer
+            distinct_envs:
+              type: integer
+            tier_counts:
+              type: object
+              additionalProperties:
+                type: integer
+            total:
+              type: integer
+        contested_detail:
+          type: object
+          properties:
+            evidence_count:
+              type: integer
+            flag_count:
+              type: integer
+            flag_reasons:
+              type: object
+              additionalProperties:
+                type: integer

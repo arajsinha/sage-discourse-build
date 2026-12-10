@@ -1,0 +1,66 @@
+en:
+  theme_metadata:
+    description: "SAGE — a token-driven knowledge-community theme with a custom homepage, animated hero, stat strip, search with chips, SAP domain cards, trending topics, recent activity, and top contributors."
+    settings:
+      hero_title:
+        description: "Main headline in the hero band."
+      hero_subtitle:
+        description: "Subtitle line below the hero headline."
+      hero_tagline:
+        description: "Short tagline shown beneath the subtitle."
+      search_chips:
+        description: "Quick-query chip labels shown below the search input (pipe-separated list)."
+      hero_show:
+        description: "Show the hero band (headline, search, stat strip)."
+      domains_show:
+        description: "Show the Browse by SAP Domain card row."
+      trending_show:
+        description: "Show the Trending topics column."
+      recent_show:
+        description: "Show the Recently Updated topics column."
+      contributors_show:
+        description: "Show the Top Contributors column."
+      domains_limit:
+        description: "Maximum number of domain cards to display."
+      trending_limit:
+        description: "Maximum number of trending topic rows to display."
+      recent_limit:
+        description: "Maximum number of recent topic rows to display."
+      contributors_limit:
+        description: "Maximum number of contributor rows to display."
+      stat_tiles:
+        description: "Stat strip tiles: each tile has a key, a display label, and a source field (topics | posts | users | likes)."
+  sage:
+    # Hero
+    hero:
+      search_placeholder: "Search knowledge units, questions, guides…"
+      search_submit: "Search"
+      search_aria_label: "Search the knowledge base"
+    # Stat strip
+    stat_strip:
+      loading: "Loading stats…"
+    # Browse by domain
+    domains:
+      heading: "Browse by SAP domain"
+      items: "{{count}} items"
+      empty: "No domains yet."
+    # Trending
+    trending:
+      heading: "Trending"
+      empty: "Nothing trending yet."
+    # Recent
+    recent:
+      heading: "Recently updated"
+      empty: "No recent activity."
+    # Contributors
+    contributors:
+      heading: "Top contributors"
+      likes_label: "Likes"
+      empty: "No contributors yet."
+    # Activity rail
+    activity_rail:
+      heading: "Recent discussions"
+      empty: "No recent discussions."
+    # Generic
+    actions:
+      see_all: "See all"

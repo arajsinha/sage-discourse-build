@@ -1,0 +1,59 @@
+// SAGE Forum — base layer. Font wiring + body defaults from the prototype.
+// Font: Inter (open licence), served by core's bundled font route.
+
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("/fonts/InterVariable.woff2") format("woff2");
+}
+
+:root {
+  --font-family: var(--font);
+  --heading-font-family: var(--font);
+}
+
+body {
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 28px;
+  color: var(--primary);
+  background: var(--secondary);
+  -webkit-font-smoothing: antialiased;
+}
+
+.cooked,
+.cooked p {
+  font-size: 16px;
+  line-height: 25.6px;
+  color: #585858;
+}
+
+// Prototype frame: full-bleed header and homepage, sidebar flush left.
+// Set on body: core redefines it there for the grid layout.
+body {
+  --d-sidebar-width: var(--sidebar-w);
+}
+
+body .d-header .wrap {
+  max-width: none;
+  padding: 0 57.6px;
+}
+
+body.sage-homepage {
+  #main-outlet-wrapper.wrap {
+    max-width: none;
+    padding: 0;
+  }
+
+  #main-outlet {
+    padding-top: 0;
+  }
+}
+
+// Prototype links inherit their surface colour; core's accent stays on posts.
+// :where keeps this at element specificity so component colours still win.
+:where(.homepage-content, .prefooter, .sage-footer) a {
+  color: inherit;
+}

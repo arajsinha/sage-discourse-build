@@ -1,0 +1,101 @@
+# SAGE Forum theme settings. Homepage content lives here so an admin can retune
+# it without touching code. Card lists use type: objects so non-devs edit
+# structured fields. Defaults seed the prototype's SAP content.
+
+# --- Owl hero band ---
+hero_title:
+  type: string
+  default: "Collaborate with the SAGE Community"
+hero_subtitle:
+  type: string
+  default: "Discover best practices, ask questions, and share advice"
+
+# --- Community conversations ---
+conversations_show:
+  type: bool
+  default: true
+
+# --- Featured band (two panels) ---
+highlights_left_title:
+  type: string
+  default: "Recent Highlights"
+highlights_left_category:
+  type: list
+  list_type: category
+  default: ""
+highlights_right_title:
+  type: string
+  default: "Expert Tips"
+highlights_right_category:
+  type: list
+  list_type: category
+  default: ""
+
+# --- Spotlight ---
+spotlight_cards:
+  type: objects
+  schema:
+    name: card
+    properties:
+      title:
+        type: string
+        required: true
+      description:
+        type: string
+      url:
+        type: string
+      gradient:
+        type: string
+  default:
+    - { title: "December release notes are live", description: "New agent search, knowledge-unit confidence scores and faster answers across BTP topics.", url: "/latest", gradient: "radial-gradient(120% 90% at 20% 20%,#4db1ff,#0b3a8c 60%,#06142e)" }
+    - { title: "Become a SAGE Expert", description: "Answer questions, earn badges and help shape the knowledge base.", url: "/latest", gradient: "radial-gradient(120% 90% at 80% 30%,#c9b8ff,#5b3fd1 55%,#1d0f4f)" }
+    - { title: "Agents meet the community", description: "How Joule and coding agents search, cite and propose knowledge units.", url: "/latest", gradient: "radial-gradient(120% 90% at 50% 80%,#7ee0c3,#16806a 55%,#06261f)" }
+
+# --- Pre-footer ---
+prefooter_heading:
+  type: string
+  default: "Can't find an answer? We're here to help."
+prefooter_cards:
+  type: objects
+  schema:
+    name: card
+    properties:
+      title:
+        type: string
+        required: true
+      description:
+        type: string
+      url:
+        type: string
+  default:
+    - { title: "Ask a new question", description: "Post your question to the SAGE community.", url: "/new-topic" }
+    - { title: "SAP Help Portal", description: "Official documentation and guides.", url: "/" }
+    - { title: "Live sessions", description: "Learn in real time with SAP experts.", url: "/" }
+
+# --- Footer link columns ---
+footer_columns:
+  type: objects
+  schema:
+    name: column
+    properties:
+      heading:
+        type: string
+        required: true
+      links:
+        type: objects
+        schema:
+          name: link
+          properties:
+            label:
+              type: string
+              required: true
+            url:
+              type: string
+  default:
+    - { heading: "Community", links: [{ label: "Latest", url: "/latest" }, { label: "Categories", url: "/categories" }, { label: "Badges", url: "/badges" }] }
+    - { heading: "Products", links: [{ label: "SAP BTP", url: "/latest" }, { label: "SAP CAP", url: "/latest" }, { label: "ABAP Cloud", url: "/latest" }] }
+    - { heading: "Learn", links: [{ label: "Release notes", url: "/latest" }, { label: "Events & webinars", url: "/latest" }] }
+    - { heading: "About", links: [{ label: "Guidelines", url: "/guidelines" }, { label: "Privacy", url: "/privacy" }] }
+footer_copyright:
+  type: string
+  default: "© 2026 SAP SE (prototype)"

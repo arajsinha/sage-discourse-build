@@ -1,0 +1,65 @@
+// SAGE — recent-activity right rail.
+// BEM block: .sage-activity-rail
+// Tokens from _tokens.scss only; no hardcoded colors.
+.sage-activity-rail {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  font-family: var(--font-sans);
+
+  &__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  &__empty {
+    color: var(--color-text-muted);
+    font-size: var(--text-small, 0.75rem);
+    margin: 0;
+    padding: 0.5rem 0;
+    text-align: center;
+  }
+}
+
+.sage-activity-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-block-end: 0.75rem;
+  border-block-end: 1px solid var(--color-border-subtle, var(--color-border));
+
+  &:last-child {
+    padding-block-end: 0;
+    border-block-end: none;
+  }
+
+  &__link {
+    color: var(--color-text-primary);
+    font-size: var(--text-body, 0.875rem);
+    font-weight: 500;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      color: var(--color-secondary);
+      text-decoration: underline;
+    }
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  &__age {
+    color: var(--color-text-muted);
+    font-size: var(--text-caption, 0.6875rem);
+  }
+}

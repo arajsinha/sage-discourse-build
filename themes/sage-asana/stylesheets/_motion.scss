@@ -1,0 +1,9 @@
+// SAGE Forum — motion. Only the timings in the design sheet's Motion table.
+// Quiet by design: colour/shadow fades, instant buttons, no sliding cards.
+// Card/pill/button hover transitions live in their own partials.
+// Values from _tokens.scss.
+
+// Link colour fade.
+a {
+  transition: color var(--sage-t-link);
+}

@@ -1,0 +1,101 @@
+// SAGE Forum — design tokens. Single source of truth, ported from the approved
+// prototype (sage/design/prototype/sage-forum-home.html). No other partial
+// hard-codes a colour, size, radius, shadow or timing; all reference these.
+//
+// The about.json colour scheme ("SAGE Light") sets primary/secondary/tertiary/
+// selected/hover. This file pins the fixed neutral scale and adds SAGE-specific
+// properties the scheme cannot carry.
+
+// SAP 72 — self-hosted (Apache-2.0, @sap-theming/theming-base-content). Font
+// files registered in about.json "assets"; referenced here as $font-72-<weight>.
+@font-face {
+  font-family: "72";
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+  src: url($font-72-light) format("woff2");
+}
+@font-face {
+  font-family: "72";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url($font-72-regular) format("woff2");
+}
+@font-face {
+  font-family: "72";
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url($font-72-semibold) format("woff2");
+}
+@font-face {
+  font-family: "72";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url($font-72-bold) format("woff2");
+}
+@font-face {
+  font-family: "72";
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+  src: url($font-72-black) format("woff2");
+}
+
+:root {
+  // --- colour ---
+  --primary: #0d0d0d;
+  --secondary: #fff;
+  --primary-50: #fafafa;
+  --primary-100: #f3f3f3;
+  --primary-200: #e7e7e7;
+  --primary-300: #c8c8c8;
+  --primary-400: #b0b0b0;
+  --primary-500: #979797;
+  --primary-600: #808080;
+  --primary-700: #6e6e6e;
+  --primary-800: #505050;
+  --primary-900: #3d3d3d;
+  --tertiary: #5d36ff; // SAGE accent (SAP Joule purple)
+  --d-selected: #d1f0ff;
+  --d-hover: #f2f2f2;
+  --love: #fc636b;
+  --danger: #e8384f;
+  --success: #37c5ab;
+  --header-icon: #cecfd0;
+  --table-head: #767676; // AA deviation from sheet's #888
+  --pill-border: #cfcfcf;
+  --pill-border-soft: #c8c8c8;
+  --sage-accent-soft: #e5f1ff;
+  --sage-accent-ink: #003f8a;
+  --sage-tag-fill: #e9e4ff;
+  --sage-pill-ambassador-bg: #d93b2e; // AA deviation from sheet's #FF584A
+  --band-grey: #f3f3f3;
+
+  // --- type ---
+  --font: "72", "Helvetica Neue", helvetica, arial, sans-serif;
+
+  // --- shape ---
+  --radius-sm: 4px;
+  --radius-card: 6px;
+  --radius-icon: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 100px;
+  --shadow-card-hover: 0 5px 10px 0 rgb(0 0 0 / 12%);
+  --shadow-header: 0 2px 12px 0 rgb(36 50 66 / 7.5%);
+
+  // --- layout ---
+  --header-h: 58px;
+  --sidebar-w: 272px;
+  --gutter: 32px;
+
+  // --- motion ---
+  --t-card: border-color 0.15s, box-shadow 0.15s;
+  --d-button-transition: none;
+
+  // --- Discourse variable wiring ---
+  --d-button-primary-bg-color: var(--primary);
+  --d-main-content-gap: 0;
+}

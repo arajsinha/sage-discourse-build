@@ -1,0 +1,11 @@
+// SAGE — common entry point. Tokens first (they define every custom property),
+// then base, then the homepage grid, then each component partial.
+
+@import "../stylesheets/tokens";
+@import "../stylesheets/base";
+@import "../stylesheets/homepage";
+@import "../stylesheets/sage-hero";
+@import "../stylesheets/sage-activity-rail";
+@import "../stylesheets/sage-domains";
+@import "../stylesheets/sage-columns";
+@import "../stylesheets/sage-contributors";

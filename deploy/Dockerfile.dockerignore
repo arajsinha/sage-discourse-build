@@ -1,0 +1,17 @@
+# NOTE: .git is intentionally NOT excluded — precompile runs `git status`
+# (assemble_ember_build.rb). It is removed after precompile in deploy/Dockerfile
+# so it never ships in the final image.
+**/.env*
+contracts/fixtures/sample/
+node_modules
+**/node_modules
+tmp
+log
+public/uploads
+public/backups
+public/assets
+public/backups
+vendor/bundle
+.bundle
+*.log
+discourse-spike/

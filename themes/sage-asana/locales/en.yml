@@ -1,0 +1,52 @@
+en:
+  sage:
+    header:
+      brand: ""
+      site_name: ""
+    hero:
+      search: "Search the community"
+    stats:
+      views: "views"
+      likes: "likes"
+      users: "users"
+      summarize: "Summarize"
+    sidebar:
+      welcome: "Welcome"
+    sections:
+      conversations: "Community Conversations"
+      latest: "Latest"
+      top_contributors: "Monthly Top Contributors"
+      spotlight: "Community Spotlight"
+    table:
+      topic: "Topic"
+      replies: "Replies"
+      views: "Views"
+      activity: "Activity"
+    actions:
+      see_all: "See all"
+      see_more: "See more"
+    contributors:
+      posts_label: "Posts"
+  theme_metadata:
+    description: "SAGE Forum — a token-driven community theme with a custom homepage, dark hero, card grids, pill components and a full-width footer."
+    settings:
+      conversations_show:
+        description: "Show the 'Community Conversations' section."
+      highlights_left_title:
+        description: "Title of the left featured panel."
+      highlights_left_category:
+        description: "Category whose latest topics fill the left featured panel (first one is used; empty shows site-wide latest)."
+      highlights_right_title:
+        description: "Title of the right featured panel."
+      highlights_right_category:
+        description: "Category whose latest topics fill the right featured panel (first one is used; empty shows site-wide latest)."
+      spotlight_cards:
+        description: "Spotlight cards (title, description, url, gradient)."
+      prefooter_heading:
+        description: "Heading of the dark pre-footer band."
+      prefooter_cards:
+        description: "Pre-footer cards (title, description, url)."
+      footer_columns:
+        description: "Footer link columns (heading + links)."
+      footer_copyright:
+        description: "Copyright line in the footer bottom row."

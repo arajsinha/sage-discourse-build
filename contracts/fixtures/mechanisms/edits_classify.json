@@ -1,0 +1,29 @@
+[
+  {
+    "name": "edit_cosmetic_only",
+    "description": "[v0] Only a typo fix in detail; no semantic change. overall cosmetic.",
+    "request": {
+      "before": {"summary": "Bind XSUAA to a CAP app", "detail": "CAP needs an xsuaa bindng and @sap/xssec", "action": "Add xsuaa to requires and bind", "domains": ["cap", "xsuaa"]},
+      "after":  {"summary": "Bind XSUAA to a CAP app", "detail": "CAP needs an xsuaa binding and @sap/xssec", "action": "Add xsuaa to requires and bind", "domains": ["cap", "xsuaa"]}
+    },
+    "response": {"overall": "cosmetic", "per_field": {"detail": "cosmetic"}}
+  },
+  {
+    "name": "edit_substantive_action",
+    "description": "[v0] The action step changed meaningfully (different procedure). overall substantive.",
+    "request": {
+      "before": {"summary": "Rotate XSUAA secret", "detail": "rotate the client secret", "action": "delete the binding and recreate it", "domains": ["xsuaa"]},
+      "after":  {"summary": "Rotate XSUAA secret", "detail": "rotate the client secret", "action": "add a second binding, roll traffic, then remove the old binding (zero downtime)", "domains": ["xsuaa"]}
+    },
+    "response": {"overall": "substantive", "per_field": {"action": "substantive"}}
+  },
+  {
+    "name": "edit_tag_rules",
+    "description": "[v0] Fixed tag rules: domain added=substantive, domain removed=scope-narrow, pattern change=metadata. overall is substantive because a domain was added.",
+    "request": {
+      "before": {"domains": ["cap"], "pattern": "how-to"},
+      "after":  {"domains": ["cap", "kyma"], "pattern": "troubleshooting"}
+    },
+    "response": {"overall": "substantive", "per_field": {"domains": "substantive", "pattern": "metadata"}}
+  }
+]

@@ -1,0 +1,293 @@
+// SAGE hero band — styles for SageHero, SageKnowledgeWave, SageStatStrip, and
+// SageSearch. Tokens from _tokens.scss only; no hardcoded colors.
+//
+// The kw-* keyframes are ported verbatim from the SAGE app's index.css
+// (lines 204–299). The @media prefers-reduced-motion block disables all wave
+// motion so the graphic stays legible without animation.
+
+// ---------------------------------------------------------------------------
+// Knowledge-wave custom properties (wave-local aliases for token values)
+// ---------------------------------------------------------------------------
+:root {
+  --sage-brand: var(--color-brand);
+  --sage-info: var(--color-info);
+}
+
+// ---------------------------------------------------------------------------
+// Hero section
+// ---------------------------------------------------------------------------
+.sage-hero {
+  position: relative;
+  min-block-size: 300px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  padding: 1.5rem;
+
+  @media (width >= 640px) {
+    padding: 2rem;
+  }
+
+  &__inner {
+    position: relative;
+    z-index: 1;
+    max-inline-size: 60%;
+  }
+
+  &__heading {
+    font-size: var(--text-h1);
+    line-height: var(--text-h1-line-height);
+    font-weight: var(--text-h1-font-weight);
+    font-family: var(--font-sans);
+    color: var(--color-text-primary);
+    margin-block: 0 0.5rem;
+  }
+
+  &__highlight {
+    color: var(--color-brand);
+  }
+
+  &__subtitle {
+    font-size: var(--text-body);
+    line-height: var(--text-body-line-height);
+    color: var(--color-text-secondary);
+    margin-block: 0 0.25rem;
+  }
+
+  &__tagline {
+    font-size: var(--text-small);
+    line-height: var(--text-small-line-height);
+    color: var(--color-text-muted);
+    margin-block: 0 1rem;
+    letter-spacing: 0.02em;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Knowledge-wave wrapper
+// ---------------------------------------------------------------------------
+.sage-knowledge-wave {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  block-size: 100%;
+  inline-size: 46%;
+  pointer-events: none;
+
+  svg {
+    block-size: 100%;
+    inline-size: 100%;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Stat strip
+// ---------------------------------------------------------------------------
+.sage-stat-strip {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin-block-start: 1.5rem;
+}
+
+.sage-stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+
+  &__value {
+    font-size: var(--text-h3);
+    font-weight: var(--text-h3-font-weight);
+    line-height: var(--text-h3-line-height);
+    color: var(--color-brand);
+  }
+
+  &__label {
+    font-size: var(--text-small);
+    line-height: var(--text-small-line-height);
+    color: var(--color-text-muted);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Search
+// ---------------------------------------------------------------------------
+.sage-search {
+  position: relative;
+  z-index: 1;
+  margin-block-start: 1rem;
+
+  &__form {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  &__input {
+    flex: 1;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+
+    &:focus-visible {
+      outline: 2px solid var(--color-brand);
+      outline-offset: 2px;
+    }
+  }
+
+  &__submit {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: var(--radius-md);
+    background-color: var(--color-brand);
+    color: var(--color-surface);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--color-brand-hover);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-brand);
+      outline-offset: 2px;
+    }
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block-start: 0.75rem;
+  }
+
+  &__chip {
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background-color: var(--color-elevated);
+    color: var(--color-text-secondary);
+    font-family: var(--font-sans);
+    font-size: var(--text-small);
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--color-brand);
+      color: var(--color-brand);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-brand);
+      outline-offset: 2px;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Knowledge-wave keyframes — ported verbatim from SAGE app index.css:204-299
+// ---------------------------------------------------------------------------
+
+@keyframes kw-flow {
+  from {
+    stroke-dashoffset: 0;
+  }
+
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+// Travelling gradient: slides the gradient element one full period (220 px)
+// so the loop is seamless (spreadMethod="repeat" with x1=-220 to x2=0).
+@keyframes kw-flowgrad {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(220px);
+  }
+}
+
+@keyframes kw-pulse {
+  0%,
+  100% {
+    r: var(--kw-r, 3);
+    opacity: 0.85;
+  }
+
+  50% {
+    r: calc(var(--kw-r, 3) * 1.45);
+    opacity: 1;
+  }
+}
+
+@keyframes kw-shimmer {
+  0%,
+  100% {
+    opacity: 0.18;
+  }
+
+  50% {
+    opacity: 0.42;
+  }
+}
+
+// Solid contours; motion lives in the travelling-gradient stroke.
+.kw-line {
+  stroke-width: inherit;
+}
+
+.kw-flowgrad {
+  animation: kw-flowgrad 6.5s linear infinite;
+}
+
+// Info echo drifts slower for depth; per-line phase is set inline.
+.kw-flowgrad-slow {
+  animation-duration: 9s;
+}
+
+.kw-node {
+  animation: kw-pulse 4.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+
+  &:nth-of-type(2) {
+    animation-delay: -1.4s;
+  }
+
+  &:nth-of-type(3) {
+    animation-delay: -2.6s;
+  }
+
+  &:nth-of-type(4) {
+    animation-delay: -3.5s;
+  }
+}
+
+.kw-link {
+  animation: kw-shimmer 4.2s ease-in-out infinite;
+
+  &:nth-of-type(2) {
+    animation-delay: -1.4s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kw-line,
+  .kw-flowgrad,
+  .kw-node,
+  .kw-link {
+    animation: none;
+    transform: none;
+  }
+}

@@ -1,0 +1,66 @@
+// SAGE Forum — sidebar. Ported from the prototype: 272px white column, 1px
+// right border, 37px links, uppercase section headers, --d-selected active.
+.sidebar-wrapper {
+  width: var(--sidebar-w);
+  background: var(--secondary);
+  border-right: 1px solid var(--primary-200);
+}
+
+// Prefixed with .sidebar-wrapper to outrank core's nested selectors.
+.sidebar-wrapper .sidebar-section-header {
+  gap: 12px;
+  height: 36px;
+  padding: 0 8px;
+  font-size: 12.13px;
+  font-weight: 600;
+  letter-spacing: 0.61px;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.sidebar-wrapper .sidebar-section-link {
+  gap: 12px;
+  height: 37px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  font-size: 16px;
+  color: var(--primary-800);
+
+  &:hover {
+    background: var(--primary-50);
+    color: var(--primary-900);
+  }
+
+  &.active,
+  &[aria-current="page"] {
+    background: var(--d-selected);
+    color: var(--primary);
+    font-weight: 500;
+  }
+}
+
+// Small category colour tile at the left of a product link.
+.sidebar-section-link .cat-tile {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+
+  b {
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    background: #1b2432;
+  }
+}
+
+// Core appends API links after its own; the welcome link leads the list.
+.sidebar-section[data-section-name="community"] .sidebar-section-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-section-link-wrapper[data-list-item-name="welcome"] {
+  order: -1;
+}

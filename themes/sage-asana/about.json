@@ -1,0 +1,39 @@
+{
+  "name": "SAGE Forum",
+  "component": false,
+  "license_url": null,
+  "about_url": "https://github.tools.sap/I763124/discourse",
+  "authors": "SAGE",
+  "theme_version": "0.2.0",
+  "minimum_discourse_version": null,
+  "maximum_discourse_version": null,
+  "assets": {
+    "sap-logo": "assets/sap-logo.svg",
+    "owl-hero": "assets/hero-owl.png",
+    "font-72-light": "assets/fonts/72-Light.woff2",
+    "font-72-regular": "assets/fonts/72-Regular.woff2",
+    "font-72-semibold": "assets/fonts/72-Semibold.woff2",
+    "font-72-bold": "assets/fonts/72-Bold.woff2",
+    "font-72-black": "assets/fonts/72-Black.woff2"
+  },
+  "color_schemes": {
+    "SAGE Light": {
+      "primary": "0d0d0d",
+      "secondary": "ffffff",
+      "tertiary": "5d36ff",
+      "quaternary": "5d36ff",
+      "header_background": "ffffff",
+      "header_primary": "1b2432",
+      "highlight": "a100c2",
+      "selected": "efe9ff",
+      "hover": "f6f2ff",
+      "danger": "e8384f",
+      "success": "37c5ab",
+      "love": "fc636b"
+    }
+  },
+  "modifiers": {
+    "custom_homepage": true
+  },
+  "learn_more": "https://meta.discourse.org/t/beginners-guide-to-using-discourse-themes/91966"
+}

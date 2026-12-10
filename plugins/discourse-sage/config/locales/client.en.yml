@@ -1,0 +1,42 @@
+en:
+  js:
+    sage:
+      panel_title: "Knowledge at a glance"
+      effective_confidence: "effective confidence"
+      stored_confidence: "stored confidence %{percent}%"
+      tier: "Tier: %{tier}"
+      so_score: "%{score} upvotes"
+      so_accepted: "Accepted answer"
+      contested: "Contested"
+      related_title: "Related"
+      verifiers:
+        one: "%{count} independent verifier"
+        other: "%{count} independent verifiers"
+      freshness:
+        fresh: "Fresh"
+        aging: "Aging"
+        stale: "Stale"
+      profile:
+        heading: "SAP SO Standing"
+        reputation: "Reputation"
+        answers: "Answers"
+        questions: "Questions"
+        upvotes: "Upvotes"
+        user_type: "Type: %{type}"
+        expert_in: "Expert in:"
+        badges:
+          one: "%{count} badge"
+          other: "%{count} badges"
+      analytics:
+        title: "SAGE usage analytics"
+        window: "Last %{days} days"
+        error: "Could not load analytics."
+        metric: "Metric"
+        agent: "Agent"
+        human: "Human"
+        totals: "Totals — agent: %{agent}, human: %{human}"
+        metrics:
+          retrieval: "Retrieval"
+          accepted: "Accepted"
+          applied: "Applied"
+          rejected: "Rejected"

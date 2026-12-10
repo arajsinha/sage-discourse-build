@@ -1,0 +1,178 @@
+# A8 redeploy — SAGE Discourse in its OWN namespace with its OWN data stores.
+# Does NOT touch sapq/postgres-0 (SAGE) or any cq resource. Own pgvector + Redis
+# + freshly generated secrets (created out-of-band, never committed).
+#
+# Apply order (see deploy/sage-dev-up.sh): namespace -> secret -> postgres -> redis
+#   -> wait ready -> migrate Job -> web + sidekiq -> verify -> (⏸) flip APIRule.
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: sage-dev
+  labels: { app: sage-discourse }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: postgres, namespace: sage-dev, labels: { app: sage-postgres } }
+spec:
+  clusterIP: None
+  selector: { app: sage-postgres }
+  ports: [{ port: 5432, targetPort: 5432 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: sage-postgres, namespace: sage-dev, labels: { app: sage-postgres } }
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector: { matchLabels: { app: sage-postgres } }
+  template:
+    metadata: { labels: { app: sage-postgres } }
+    spec:
+      containers:
+        - name: postgres
+          image: pgvector/pgvector:pg16
+          ports: [{ containerPort: 5432 }]
+          env:
+            - { name: POSTGRES_DB, value: discourse }
+            - { name: POSTGRES_USER, value: discourse }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: sage-discourse-secrets, key: DISCOURSE_DB_PASSWORD } }
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+          volumeMounts: [{ name: pgdata, mountPath: /var/lib/postgresql/data }]
+          readinessProbe:
+            exec: { command: [pg_isready, -U, discourse, -d, discourse] }
+            initialDelaySeconds: 10
+            periodSeconds: 5
+  volumeClaimTemplates:
+    - metadata: { name: pgdata }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 10Gi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: redis, namespace: sage-dev, labels: { app: sage-redis } }
+spec:
+  clusterIP: None
+  selector: { app: sage-redis }
+  ports: [{ port: 6379, targetPort: 6379 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: sage-redis, namespace: sage-dev, labels: { app: sage-redis } }
+spec:
+  serviceName: redis
+  replicas: 1
+  selector: { matchLabels: { app: sage-redis } }
+  template:
+    metadata: { labels: { app: sage-redis } }
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          ports: [{ containerPort: 6379 }]
+          volumeMounts: [{ name: redisdata, mountPath: /data }]
+  volumeClaimTemplates:
+    - metadata: { name: redisdata }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 2Gi } }
+---
+# Migrate Job: runs db:migrate against the new DB, then exits. web waits on it.
+apiVersion: batch/v1
+kind: Job
+metadata: { name: sage-discourse-migrate, namespace: sage-dev }
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      imagePullSecrets: [{ name: ghcr-abhissharma21 }]
+      containers:
+        - name: migrate
+          image: IMAGE_PLACEHOLDER
+          command: ["bin/rake", "db:migrate"]
+          envFrom: [{ configMapRef: { name: sage-discourse-env } }]
+          env:
+            - name: DISCOURSE_DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: sage-discourse-secrets, key: DISCOURSE_DB_PASSWORD } }
+            - name: SECRET_KEY_BASE
+              valueFrom: { secretKeyRef: { name: sage-discourse-secrets, key: SECRET_KEY_BASE } }
+---
+# Install-theme Job: runs after the migrate Job, imports + defaults SAGE Forum.
+# Idempotent (see sage/ops/install_theme.rb), so re-deploys update in place.
+apiVersion: batch/v1
+kind: Job
+metadata: { name: sage-discourse-install-theme, namespace: sage-dev }
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      imagePullSecrets: [{ name: ghcr-abhissharma21 }]
+      containers:
+        - name: install-theme
+          image: IMAGE_PLACEHOLDER
+          command: ["bin/rails", "runner", "sage/ops/install_theme.rb"]
+          envFrom: [{ configMapRef: { name: sage-discourse-env } }]
+          env:
+            - name: DISCOURSE_DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: sage-discourse-secrets, key: DISCOURSE_DB_PASSWORD } }
+            - name: SECRET_KEY_BASE
+              valueFrom: { secretKeyRef: { name: sage-discourse-secrets, key: SECRET_KEY_BASE } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: sage-discourse-web, namespace: sage-dev, labels: { app: sage-discourse, component: web } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: sage-discourse, component: web } }
+  template:
+    metadata: { labels: { app: sage-discourse, component: web } }
+    spec:
+      imagePullSecrets: [{ name: ghcr-abhissharma21 }]
+      containers:
+        - name: discourse
+          image: IMAGE_PLACEHOLDER
+          ports: [{ containerPort: 3000 }]
+          envFrom: [{ configMapRef: { name: sage-discourse-env } }]
+          env:
+            - name: DISCOURSE_DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: sage-discourse-secrets, key: DISCOURSE_DB_PASSWORD } }
+            - name: SECRET_KEY_BASE
+              valueFrom: { secretKeyRef: { name: sage-discourse-secrets, key: SECRET_KEY_BASE } }
+          readinessProbe:
+            httpGet: { path: /srv/status, port: 3000 }
+            initialDelaySeconds: 25
+            periodSeconds: 10
+            failureThreshold: 18
+          resources:
+            requests: { cpu: 250m, memory: 1Gi }
+            limits: { cpu: "2", memory: 4Gi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: sage-discourse-web, namespace: sage-dev, labels: { app: sage-discourse, component: web } }
+spec:
+  selector: { app: sage-discourse, component: web }
+  ports: [{ port: 80, targetPort: 3000 }]
+---
+# Non-secret env, shared by migrate/web/sidekiq. DB host is sage-dev's OWN postgres.
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: sage-discourse-env, namespace: sage-dev }
+data:
+  DISCOURSE_DB_HOST: "postgres"          # resolves to sage-dev/postgres (own DB), NOT sapq
+  DISCOURSE_DB_NAME: "discourse"
+  DISCOURSE_DB_USERNAME: "discourse"
+  DISCOURSE_REDIS_HOST: "redis"          # sage-dev/redis
+  DISCOURSE_REDIS_PORT: "6379"
+  DISCOURSE_MESSAGE_BUS_REDIS_HOST: "redis"   # else defaults to localhost -> MessageBus can't reach Redis, worker dies
+  DISCOURSE_HOSTNAME: "discourse.c9ff5e0.kyma.ondemand.com"
+  DISCOURSE_FORCE_HTTPS: "true"
+  DISCOURSE_SERVE_STATIC_ASSETS: "true"
+  RAILS_ENV: "production"
+  UNICORN_BIND_ALL: "1"
+  UNICORN_PORT: "3000"
+  UNICORN_SIDEKIQS: "1"   # pitchfork.conf.rb supervises N sidekiqs in the web pod (this version's model)

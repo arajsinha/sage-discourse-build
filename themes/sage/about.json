@@ -1,0 +1,37 @@
+{
+  "name": "SAGE",
+  "component": false,
+  "license_url": null,
+  "about_url": "https://github.tools.sap/I763124/discourse",
+  "authors": "SAGE",
+  "theme_version": "0.1.0",
+  "minimum_discourse_version": null,
+  "maximum_discourse_version": null,
+  "assets": {
+    "font-inter-regular": "assets/fonts/Inter-Regular.woff2",
+    "font-inter-medium": "assets/fonts/Inter-Medium.woff2",
+    "font-inter-semibold": "assets/fonts/Inter-SemiBold.woff2",
+    "font-inter-bold": "assets/fonts/Inter-Bold.woff2",
+    "font-jetbrains-mono-regular": "assets/fonts/JetBrainsMono-Regular.woff2"
+  },
+  "color_schemes": {
+    "SAGE Light": {
+      "primary": "111827",
+      "secondary": "ffffff",
+      "tertiary": "0f7d4e",
+      "quaternary": "0f7d4e",
+      "header_background": "ffffff",
+      "header_primary": "111827",
+      "highlight": "8b5cf6",
+      "selected": "dcede2",
+      "hover": "f1f5f9",
+      "danger": "ef4444",
+      "success": "16a34a",
+      "love": "ef4444"
+    }
+  },
+  "modifiers": {
+    "custom_homepage": true
+  },
+  "learn_more": "https://meta.discourse.org/t/beginners-guide-to-using-discourse-themes/91966"
+}

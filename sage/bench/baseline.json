@@ -1,0 +1,33 @@
+{
+  "captured_at": "2026-12-01T12:41:07+0530",
+  "target": "sage-live",
+  "endpoint": "https://cq.c9ff5e0.kyma.ondemand.com/api/v1/sap/knowledge/search",
+  "model": "gpt-5-mini",
+  "dataset": "eval_128.json",
+  "workers": 3,
+  "n_queries": 128,
+  "n_inscope": 95,
+  "n_out_of_scope": 33,
+  "errors": 0,
+  "error_detail": [],
+  "metrics": {
+    "recall_at_1": 0.8211,
+    "recall_at_5": 0.9158,
+    "false_accept": 33,
+    "false_accept_rate": 1.0,
+    "false_reject": 0,
+    "false_reject_rate": 0.0
+  },
+  "latency_s": {
+    "mean": 26.51,
+    "p50": 26.28,
+    "p95": 28.16,
+    "max": 31.55
+  },
+  "wall_s": 1142.7,
+  "notes": {
+    "recall": "r@1/r@5 valid: target so:question_id in top-1/top-5 of /sap/knowledge/search.",
+    "abstention_caveat": "false_accept/false_reject measured against /api/v1/sap/knowledge/search, which on this deployment returns pgvector candidates WITHOUT judge abstention (judge is 'optional' per reads.py; appears disabled live). So false_accept=1.0 reflects the ENDPOINT not abstaining, NOT a judge quality verdict. True abstention must be measured with the judge enabled (the ported C /v1/judge DOES abstain correctly, verified separately). Re-measure abstention at integration with judge on.",
+    "concurrency": "3 workers; 0 errors. The earlier 8-worker run had 25/128 errors (judge contention) and is void."
+  }
+}

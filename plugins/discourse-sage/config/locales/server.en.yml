@@ -1,0 +1,5 @@
+en:
+  site_settings:
+    sage_enabled: "Enable the SAGE knowledge-unit plugin."
+    sage_mechanisms_url: "Base URL of the SAGE mechanisms service (judge/confidence/intake)."
+    sage_mechanisms_timeout_ms: "HTTP timeout (ms) for mechanisms calls; must exceed the judge wall-clock (25s)."

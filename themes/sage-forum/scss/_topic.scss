@@ -1,0 +1,74 @@
+// SAGE Forum — topic page. Light title, bordered posts, muted meta, accent
+// timeline dot, idea vote box. Values from _tokens.scss.
+.fancy-title {
+  font-size: var(--sage-size-topic-title);
+  line-height: var(--sage-lh-topic-title);
+  font-weight: var(--sage-weight-light);
+}
+
+// Posts: avatar + indented body, divider between posts.
+.topic-post {
+  border-bottom: 1px solid var(--primary-200);
+
+  .topic-avatar .avatar {
+    width: 48px;
+    height: 48px;
+  }
+
+  .names .username {
+    font-size: 20px;
+    font-weight: var(--sage-weight-body);
+  }
+
+  .names .user-title {
+    font-size: 20px;
+    color: var(--sage-table-head);
+  }
+
+  .post-date {
+    color: var(--sage-table-head);
+  }
+}
+
+// Post action icons: muted, love heart keeps the scheme's love colour.
+.post-controls .actions .btn {
+  color: #b8b8b8;
+}
+
+.post-controls .actions .like-count,
+.topic-post .likes .d-icon-heart {
+  color: var(--love);
+}
+
+// --- Timeline: 1px line, accent dot for current post ---
+.topic-timeline {
+  .timeline-scrollarea {
+    border-left: 1px solid var(--primary-200);
+  }
+
+  .timeline-handle {
+    background: var(--tertiary);
+  }
+
+  .timeline-replies {
+    font-weight: 700;
+  }
+
+  .timeline-ago,
+  .back-button {
+    color: var(--sage-table-head);
+  }
+}
+
+// --- Idea vote box (voting plugin): bordered square + ink Vote pill ---
+.topic-list-vote-count,
+.vote-count {
+  border: 1px solid var(--primary-200);
+  border-radius: var(--border-radius-lg);
+}
+
+.voting-wrapper .vote-button .btn {
+  background: var(--sage-ink);
+  color: var(--sage-paper);
+  border-radius: var(--button-border-radius);
+}

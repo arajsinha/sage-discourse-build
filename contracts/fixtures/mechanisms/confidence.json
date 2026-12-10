@@ -1,0 +1,103 @@
+[
+  {
+    "name": "confidence_fresh_single_evidence",
+    "description": "Fresh (age 10d <= grace 30d -> decay 1.0), one evidence item, no usage, no flags. effective=clamp(0.6*1.0 + prov 0.025) = 0.625. All values computed from governance.py formula.",
+    "request": {
+      "stored": 0.6,
+      "confirmations": 1,
+      "first_observed": "2026-11-20T00:00:00+00:00",
+      "last_confirmed": "2026-11-20T00:00:00+00:00",
+      "evidence": [{"tier": "tested", "by": "i586826", "env": "BTP CF", "at": "2026-11-20T00:00:00+00:00"}],
+      "flags": [],
+      "now": "2026-11-30T00:00:00+00:00"
+    },
+    "response": {
+      "effective": 0.625,
+      "freshness": "fresh",
+      "age_days": 10.0,
+      "decay_factor": 1.0,
+      "provenance_bonus": 0.025,
+      "usage_term": 0.0,
+      "contested": false,
+      "verification": {"distinct_submitters": 1, "distinct_envs": 1, "tier_counts": {"tested": 1}, "total": 1},
+      "contested_detail": {"evidence_count": 1, "flag_count": 0, "flag_reasons": {}}
+    }
+  },
+  {
+    "name": "confidence_aging_with_usage",
+    "description": "Aging (age 200d -> decay 0.8079), two submitters/two envs (prov 0.04), usage accepted4+applications2-rejected1 net5 (usage_term +0.0762). effective=clamp(0.7*0.8079 + 0.04 + 0.0762) = 0.6817.",
+    "request": {
+      "stored": 0.7,
+      "confirmations": 3,
+      "first_observed": "2026-04-14T00:00:00+00:00",
+      "last_confirmed": "2026-05-14T00:00:00+00:00",
+      "evidence": [
+        {"tier": "applied", "by": "a", "env": "S/4 2023", "at": "2026-05-14T00:00:00+00:00"},
+        {"tier": "tested", "by": "b", "env": "CAP Kyma", "at": "2026-04-14T00:00:00+00:00"}
+      ],
+      "flags": [],
+      "usage": {"accepted": 4, "applications": 2, "rejected": 1},
+      "now": "2026-11-30T00:00:00+00:00"
+    },
+    "response": {
+      "effective": 0.6817,
+      "freshness": "aging",
+      "age_days": 200.0,
+      "decay_factor": 0.8079,
+      "provenance_bonus": 0.04,
+      "usage_term": 0.0762,
+      "contested": false,
+      "verification": {"distinct_submitters": 2, "distinct_envs": 2, "tier_counts": {"applied": 1, "tested": 1}, "total": 2},
+      "contested_detail": {"evidence_count": 2, "flag_count": 0, "flag_reasons": {}}
+    }
+  },
+  {
+    "name": "confidence_stale_contested_negative_usage",
+    "description": "Stale (age 400d >= 365 -> decay 0.6962), contested (has evidence AND flags), net-negative usage (applications1-rejected5 net-4 -> -0.0664). effective=clamp(0.55*0.6962 + 0.025 - 0.0664) = 0.3415.",
+    "request": {
+      "stored": 0.55,
+      "confirmations": 1,
+      "first_observed": "2025-10-26T00:00:00+00:00",
+      "last_confirmed": "2025-10-26T00:00:00+00:00",
+      "evidence": [{"tier": "reasoned", "by": "a", "env": "old", "at": "2025-10-26T00:00:00+00:00"}],
+      "flags": [{"reason": "stale"}, {"reason": "incorrect"}],
+      "usage": {"accepted": 0, "applications": 1, "rejected": 5},
+      "now": "2026-11-30T00:00:00+00:00"
+    },
+    "response": {
+      "effective": 0.3415,
+      "freshness": "stale",
+      "age_days": 400.0,
+      "decay_factor": 0.6962,
+      "provenance_bonus": 0.025,
+      "usage_term": -0.0664,
+      "contested": true,
+      "verification": {"distinct_submitters": 1, "distinct_envs": 1, "tier_counts": {"reasoned": 1}, "total": 1},
+      "contested_detail": {"evidence_count": 1, "flag_count": 2, "flag_reasons": {"stale": 1, "incorrect": 1}}
+    }
+  },
+  {
+    "name": "confidence_no_evidence_no_usage",
+    "description": "No evidence at all -> newest_ts null -> decay uses FLOOR 0.60, prov 0, usage omitted. effective=clamp(0.5*0.60) = 0.30. freshness stale (no timestamp).",
+    "request": {
+      "stored": 0.5,
+      "confirmations": 1,
+      "first_observed": null,
+      "last_confirmed": null,
+      "evidence": [],
+      "flags": [],
+      "now": "2026-11-30T00:00:00+00:00"
+    },
+    "response": {
+      "effective": 0.3,
+      "freshness": "stale",
+      "age_days": null,
+      "decay_factor": 0.6,
+      "provenance_bonus": 0.0,
+      "usage_term": 0.0,
+      "contested": false,
+      "verification": {"distinct_submitters": 0, "distinct_envs": 0, "tier_counts": {}, "total": 0},
+      "contested_detail": {"evidence_count": 0, "flag_count": 0, "flag_reasons": {}}
+    }
+  }
+]

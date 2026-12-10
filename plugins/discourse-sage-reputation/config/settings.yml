@@ -1,0 +1,27 @@
+plugins:
+  sage_reputation_enabled:
+    default: false
+    client: true
+  sage_rep_points_vote_up:
+    default: 10
+  sage_rep_points_vote_down:
+    type: integer
+    default: -2
+    min: -2000000000
+    max: 2000000000
+  sage_rep_points_accepted:
+    default: 15
+  sage_rep_points_reaction:
+    default: 5
+  sage_rep_daily_cap:
+    default: 200
+  sage_sme_threshold:
+    type: integer
+    default: 100
+    min: 1
+  sage_sme_show_badges:
+    default: true
+    client: true
+  sage_sme_show_topic_rail:
+    default: true
+    client: true

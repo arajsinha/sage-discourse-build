@@ -1,0 +1,56 @@
+// SAGE Forum — mobile (Discourse mobile view, < 768px). Ported from the
+// prototype's @media block. Values from _tokens.scss.
+
+@import "tokens";
+
+@media (width <= 767px) {
+  .homepage-content__rail {
+    width: 100%;
+    margin-top: 0;
+  }
+
+  .d-header .wrap {
+    padding: 0 16px;
+  }
+
+  .section {
+    padding: 0 24px 40px;
+  }
+
+  .homepage-content {
+    padding-top: 56px;
+  }
+
+  .custom-category-columns,
+  .homepage-spotlight__cards,
+  .prefooter__support-row {
+    grid-template-columns: 1fr;
+  }
+
+  .homepage-content__community {
+    flex-direction: column;
+  }
+
+  .custom-topic-list {
+    width: 100%;
+  }
+
+  .topic-list td.posters,
+  .topic-list th.posters {
+    display: none;
+  }
+
+  .sage-footer__cols {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sage-footer__cols > div:first-child {
+    grid-column: 1 / -1;
+    margin-bottom: 24px;
+  }
+
+  .sage-footer__bottom {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+}

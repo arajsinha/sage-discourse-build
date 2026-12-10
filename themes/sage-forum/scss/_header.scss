@@ -1,0 +1,67 @@
+// SAGE Forum — header. Ported from the prototype: white 58px bar, soft shadow,
+// black pill auth buttons, circular icon buttons. Values from _tokens.scss.
+.d-header {
+  height: var(--header-h);
+  background: var(--secondary);
+  border-bottom: 1px solid var(--primary-200);
+  box-shadow: var(--shadow-header);
+}
+
+.sage-mark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -0.3px;
+  color: #1b2432;
+
+  i {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #0070f2, #7b5cff);
+    display: inline-block;
+    position: relative;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+    }
+  }
+}
+
+.d-header .title a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 4px;
+}
+
+.d-header .title .site-name {
+  font-size: 22px;
+  font-weight: 400;
+  color: #1b2432;
+}
+
+// Auth buttons are compact black pills.
+.d-header .auth .btn {
+  font-size: 13.93px;
+  padding: 6.96px 9.05px;
+  height: 32px;
+}
+
+.header-sidebar-toggle .btn,
+.d-header .search-icon {
+  border-radius: 50%;
+  background: transparent;
+}
+
+.d-header .search-icon {
+  width: 46px;
+  height: 46px;
+  color: var(--primary);
+}

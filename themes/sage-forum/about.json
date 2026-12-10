@@ -1,0 +1,25 @@
+{
+  "name": "SAGE Forum",
+  "authors": "SAGE",
+  "theme_version": "0.1.0",
+  "component": false,
+  "modifiers": {
+    "custom_homepage": true
+  },
+  "color_schemes": {
+    "SAGE Light": {
+      "primary": "0D0D0D",
+      "secondary": "FFFFFF",
+      "tertiary": "0070F2",
+      "quaternary": "0D0D0D",
+      "header_background": "FFFFFF",
+      "header_primary": "1B2432",
+      "highlight": "FFFF4D",
+      "danger": "E8384F",
+      "success": "37C5AB",
+      "love": "FC636B",
+      "selected": "D1F0FF",
+      "hover": "F2F2F2"
+    }
+  }
+}

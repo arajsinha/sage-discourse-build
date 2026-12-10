@@ -1,0 +1,13 @@
+en:
+  js:
+    sage_reputation:
+      sme:
+        badge_label: "Expert"
+        badge_title: "Subject-matter expert: %{tags}"
+      rail:
+        title: "Ask an expert"
+      leaderboard:
+        title: "Experts in %{tag}"
+        rank: "Rank"
+        user: "User"
+        score: "Score"

@@ -1,0 +1,59 @@
+[
+  {
+    "name": "judge_keeps_three",
+    "description": "Normal case: 5 candidates, judge keeps 3 best-first, no abstain, no fail-safe.",
+    "request": {
+      "query": "How do I authenticate a CAP service to XSUAA on BTP?",
+      "candidates": [
+        {"id": "ku_78009b174ad845ed7999c73cebe48f0f", "summary": "Bind XSUAA to a CAP app", "detail": "CAP service needs an xsuaa service binding and @sap/xssec", "action": "Add xsuaa to mta.yaml requires and bind", "domains": ["cap", "xsuaa", "btp"], "distance": 0.11},
+        {"id": "ku_9289941f8a4200fd6c05f11fab6bc867", "summary": "JWT validation in CAP", "detail": "Validate the incoming JWT against the xsuaa instance", "action": "Use cds.env requires auth kind xsuaa", "domains": ["cap", "xsuaa"], "distance": 0.14},
+        {"id": "ku_f2aee81c67e9e6a3e0feadc451f05d9f", "summary": "Deploy CAP to Cloud Foundry", "detail": "cf push with mta build", "action": "mbt build then cf deploy", "domains": ["cap", "cloud foundry"], "distance": 0.22},
+        {"id": "ku_8ac1bf079a739265d4c51a4227a1fb20", "summary": "HANA cloud HDI container", "detail": "unrelated persistence topic", "action": "bind hdi-shared", "domains": ["hana", "cap"], "distance": 0.31},
+        {"id": "ku_3adc6bdcad1df02f9dcef8d1061b00bf", "summary": "Fiori launchpad setup", "detail": "off topic", "action": "configure launchpad", "domains": ["fiori"], "distance": 0.4}
+      ],
+      "top_n": 20
+    },
+    "response": {
+      "abstained": false,
+      "fail_safe": false,
+      "kept": [
+        {"id": "ku_78009b174ad845ed7999c73cebe48f0f", "rank": 0},
+        {"id": "ku_9289941f8a4200fd6c05f11fab6bc867", "rank": 1},
+        {"id": "ku_f2aee81c67e9e6a3e0feadc451f05d9f", "rank": 2}
+      ]
+    }
+  },
+  {
+    "name": "judge_abstains_out_of_scope",
+    "description": "Out-of-scope query: candidates share words but none answers; judge returns FINAL:[] -> abstained=true, kept empty.",
+    "request": {
+      "query": "What is the best pizza topping?",
+      "candidates": [
+        {"id": "ku_78009b174ad845ed7999c73cebe48f0f", "summary": "Bind XSUAA to a CAP app", "detail": "...", "action": "...", "domains": ["cap", "xsuaa"], "distance": 0.52},
+        {"id": "ku_9289941f8a4200fd6c05f11fab6bc867", "summary": "JWT validation in CAP", "detail": "...", "action": "...", "domains": ["cap"], "distance": 0.55}
+      ],
+      "top_n": 20
+    },
+    "response": {"abstained": true, "fail_safe": false, "kept": []}
+  },
+  {
+    "name": "judge_fail_safe_fallback",
+    "description": "LLM/token error forced the fallback: returns first <=5 unjudged, abstained=false, fail_safe=true.",
+    "request": {
+      "query": "CAP xsuaa auth",
+      "candidates": [
+        {"id": "ku_78009b174ad845ed7999c73cebe48f0f", "summary": "Bind XSUAA to a CAP app", "detail": "...", "action": "...", "domains": ["cap", "xsuaa"], "distance": 0.11},
+        {"id": "ku_9289941f8a4200fd6c05f11fab6bc867", "summary": "JWT validation in CAP", "detail": "...", "action": "...", "domains": ["cap"], "distance": 0.14}
+      ],
+      "top_n": 20
+    },
+    "response": {
+      "abstained": false,
+      "fail_safe": true,
+      "kept": [
+        {"id": "ku_78009b174ad845ed7999c73cebe48f0f", "rank": 0},
+        {"id": "ku_9289941f8a4200fd6c05f11fab6bc867", "rank": 1}
+      ]
+    }
+  }
+]

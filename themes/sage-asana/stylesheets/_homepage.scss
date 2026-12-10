@@ -1,0 +1,351 @@
+// SAGE Forum — homepage sections. Ported wholesale from the prototype
+// (sage/design/prototype/sage-forum-home.html). Class names match the
+// component DOM. Values from _tokens.scss.
+// --- Section scaffolding ---
+.homepage-content {
+  padding-top: 8px;
+}
+
+.section {
+  padding: 0 var(--gutter) 48px;
+}
+
+.section-heading {
+  font-size: 28px;
+  line-height: 35px;
+  font-weight: 400;
+}
+
+// --- Community conversations ---
+.homepage-content__community {
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+}
+
+.custom-topic-list {
+  width: 707px;
+  flex: none;
+
+  .see-all {
+    margin-top: 30px;
+  }
+}
+
+.nav-pills {
+  margin-top: 20px;
+  display: flex;
+  gap: 8px;
+
+  // No pill background — plain text tabs; active = accent text + weight.
+  li a {
+    display: block;
+    padding: 10px 4px;
+    border-radius: 0;
+    background: transparent;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 500;
+
+    &.active {
+      background: transparent;
+      color: var(--tertiary);
+      font-weight: 600;
+
+      &::after {
+        display: none;
+      }
+    }
+  }
+}
+
+// --- Top contributors rail ---
+.homepage-content__rail {
+  width: 354px;
+  flex: none;
+
+  // Lines the first contributor up with the first topic row: heading + pills
+  // + table head (159px) minus the rail's own header (84px).
+  // ponytail: fixed offset; recompute if those heights change.
+  margin-top: 75px;
+}
+
+.top-contributors {
+  border: 1px solid var(--primary-200);
+  border-radius: var(--radius-xl);
+  background: var(--secondary);
+
+  h3 {
+    padding: 20px;
+    font-size: 20px;
+    line-height: 35px;
+    font-weight: 400;
+  }
+
+  &__user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--primary-200);
+
+    &:first-of-type {
+      border-top: 1px solid var(--primary-200);
+    }
+  }
+
+  &__meta {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__username {
+    font-size: 16px;
+    line-height: 28px;
+  }
+
+  &__name {
+    font-size: 13px;
+    line-height: 22.75px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__posts {
+    text-align: right;
+
+    b {
+      display: block;
+      font-weight: 400;
+      font-size: 16px;
+      line-height: 28px;
+    }
+
+    span {
+      font-size: 13px;
+      line-height: 22.75px;
+    }
+  }
+
+  &__view-all {
+    padding: 20px;
+  }
+}
+
+.uimg {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex: none;
+
+  .avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+  }
+
+  .flair {
+    position: absolute;
+    right: -6px;
+    bottom: -4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--tertiary);
+    border: 2px solid #fff;
+    display: grid;
+    place-items: center;
+
+    svg {
+      width: 10px;
+      height: 10px;
+      color: #fff;
+    }
+  }
+}
+
+// --- Featured band ---
+.homepage-content__featured {
+  background: var(--band-grey);
+  padding: 32px;
+}
+
+.custom-category-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.custom-category-column {
+  background: var(--secondary);
+  border: 1px solid var(--primary-200);
+  border-radius: var(--radius-xl);
+  padding-top: 24px;
+  overflow: hidden;
+
+  h2 {
+    padding: 24px;
+    font-size: 32px;
+    line-height: 38.4px;
+    font-weight: 400;
+    border-bottom: 1px solid var(--primary-200);
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--primary-200);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    .main {
+      flex: 1;
+      padding: 24px 0 24px 24px;
+
+      a.t {
+        display: block;
+        padding-left: 4px;
+        font-size: 16px;
+        line-height: 19.2px;
+        font-weight: 500;
+      }
+
+      .badge-category__wrapper {
+        margin-top: 8px;
+        border-color: var(--pill-border-soft);
+      }
+    }
+
+    .age {
+      width: 88px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--primary-700);
+    }
+  }
+}
+
+// --- Spotlight ---
+.homepage-spotlight {
+  background: var(--primary);
+  color: var(--secondary);
+  padding: 32px;
+
+  h2 {
+    font-size: 32px;
+    line-height: 38.4px;
+    font-weight: 400;
+  }
+
+  &__cards {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 36px;
+  }
+
+  &__card {
+    .img {
+      height: 191px;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+    }
+
+    h3 {
+      margin-top: 16px;
+      font-size: 20px;
+      line-height: 27px;
+      font-weight: 400;
+    }
+
+    p {
+      margin: 8px 0 0;
+      font-size: 16px;
+      line-height: 24px;
+    }
+  }
+}
+
+// --- SAGE owl hero band (added atop the prototype homepage) ---
+.sage-hero {
+  position: relative;
+  overflow: hidden;
+  margin: 0 var(--gutter) 16px;
+  border-radius: var(--radius-xl);
+  min-height: 220px;
+  padding: 56px clamp(24px, 6vw, 96px);
+  color: var(--secondary);
+  background-image:
+    linear-gradient(
+      90deg,
+      rgb(20 12 58 / 75%) 0%,
+      rgb(20 12 58 / 35%) 45%,
+      rgb(20 12 58 / 0%) 70%
+    ),
+    url($owl-hero);
+  background-size: cover;
+  background-position: center right;
+  background-repeat: no-repeat;
+
+  &__inner {
+    position: relative;
+    z-index: 2;
+    max-width: 620px;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 1rem + 3vw, 3rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin: 0 0 12px;
+    color: var(--secondary);
+  }
+
+  &__highlight {
+    color: #b9a3ff;
+  }
+
+  &__subtitle {
+    font-size: clamp(1rem, 0.9rem + 0.5vw, 1.15rem);
+    opacity: 0.92;
+    margin: 0 0 24px;
+  }
+
+  &__search {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--secondary);
+    color: #1b1150;
+    padding: 14px 22px;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 30%);
+
+    .d-icon {
+      color: var(--tertiary);
+    }
+  }
+
+  @media (max-width: 767px) {
+    padding: 48px 20px;
+    background-position: center;
+
+    &__inner {
+      max-width: 100%;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgb(20 12 58 / 55%);
+      z-index: 1;
+    }
+  }
+}

@@ -1,0 +1,184 @@
+// SAGE Forum — topic page. Light title, bordered posts, muted meta, accent
+// timeline dot, idea vote box. Values from _tokens.scss.
+
+// Left-anchor the post column (not auto-centered) so the title and posts line
+// up with the topic footer + suggested-topics at the same left edge, inside the
+// content gutter set on #main-outlet. Centering drifted it right of everything else.
+#topic-title,
+.topic-area {
+  max-width: 820px;
+  margin-inline: 0;
+}
+
+#topic-title {
+  padding-top: 24px;
+}
+
+.topic-post {
+  padding-block: 20px;
+}
+
+.fancy-title {
+  font-size: var(--sage-size-topic-title);
+  line-height: var(--sage-lh-topic-title);
+  font-weight: var(--sage-weight-light);
+}
+
+// Posts: avatar + indented body, divider between posts.
+.topic-post {
+  border-bottom: 1px solid var(--primary-200);
+
+  .topic-avatar .avatar {
+    width: 48px;
+    height: 48px;
+  }
+
+  .names .username {
+    font-size: 20px;
+    font-weight: var(--sage-weight-body);
+  }
+
+  .names .user-title {
+    font-size: 20px;
+    color: var(--sage-table-head);
+  }
+
+  .post-date {
+    color: var(--sage-table-head);
+  }
+}
+
+// Post action icons: muted, love heart keeps the scheme's love colour.
+.post-controls .actions .btn {
+  color: #b8b8b8;
+}
+
+// Topic-footer buttons (Share/Bookmark/Flag/Reply): the global .btn-default
+// pill is oversized here — tighten padding and font for this row only.
+.topic-footer-main-buttons .btn {
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+// --- Topic stats row (topic-map): views/likes/links/users/read-time.
+// Each stat stacks a bold number over a muted label, matching the reference.
+.topic-map__stats {
+  gap: 24px;
+
+  .topic-map__stat,
+  .topic-map__views {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--sage-ink);
+  }
+
+  .topic-map__stat-label {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--sage-table-head);
+  }
+}
+
+.post-controls .actions .like-count,
+.topic-post .likes .d-icon-heart {
+  color: var(--love);
+}
+
+// --- Timeline: 1px line, accent dot for current post ---
+.topic-timeline {
+  .timeline-scrollarea {
+    border-left: 1px solid var(--primary-200);
+  }
+
+  .timeline-handle {
+    background: var(--tertiary);
+  }
+
+  .timeline-replies {
+    font-weight: 700;
+  }
+
+  .timeline-ago,
+  .back-button {
+    color: var(--sage-table-head);
+  }
+}
+
+// --- Idea vote box (voting plugin): bordered square + ink Vote pill ---
+.topic-list-vote-count,
+.vote-count {
+  border: 1px solid var(--primary-200);
+  border-radius: var(--border-radius-lg);
+}
+
+.voting-wrapper .vote-button .btn {
+  background: var(--sage-ink);
+  color: var(--sage-paper);
+  border-radius: var(--button-border-radius);
+}
+
+// --- Topic stats strip (sage-topic-stats.gjs, topic-above-footer-buttons) ---
+// Dark band: views / likes / users metrics on the left, Summarize on the right.
+.sage-topic-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 24px 0;
+  padding: 18px 24px;
+  border-radius: var(--radius-card);
+  background: var(--primary);
+  color: var(--secondary);
+
+  &__metrics {
+    display: flex;
+    gap: 32px;
+  }
+
+  &__metric {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  &__value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--tertiary);
+  }
+
+  &__label {
+    font-size: 12px;
+    color: var(--primary-400);
+    text-transform: lowercase;
+  }
+
+  &__summarize.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--primary-800);
+    color: var(--secondary);
+    border: 1px solid var(--primary-700);
+    border-radius: var(--radius-sm);
+    padding: 10px 16px;
+    font-weight: 600;
+
+    &:hover {
+      background: var(--primary-700);
+    }
+
+    .d-icon {
+      color: var(--tertiary);
+    }
+  }
+
+  @media (max-width: 767px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+}

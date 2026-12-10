@@ -1,0 +1,477 @@
+openapi: 3.1.0
+info:
+  title: SAGE Mechanisms Service (Contract C1)
+  version: 1.1.0-draft
+  description: |
+    Stateless compute service for SAGE-on-Discourse. NO DATABASE: every input
+    arrives in the request body; every response is a pure function of the request
+    (plus external LLM/embedder calls). The Discourse plugin (workstream B) owns all
+    persistence and orchestration — it calls these endpoints and writes results to
+    Discourse's own Postgres.
+
+    DRAFT for the 1-2 Dec freeze. All constants copied from SAGE source
+    (sap_cq_ext/, mcp/governance.py, cq/sdk) on 2026-11-30 — see the companion
+    freeze-decisions note for the 7 open points (D1-D7). This file encodes the
+    RECOMMENDED resolution of each; change here only by 3-approval PR with a version bump.
+
+    Scoring convention: all candidate/neighbour closeness is COSINE DISTANCE
+    (pgvector `<=>`), lower = closer. There is no "similarity" field anywhere.
+servers:
+  - url: http://sage-mechanisms:8090
+    description: "in-cluster (C5 runtime: port 8090; all paths under /v1)"
+
+paths:
+  /v1/health:
+    get:
+      operationId: health
+      summary: Liveness probe + running versions
+      description: |
+        ok for liveness, plus the versions a consumer (benchmark, integration gate)
+        needs to know what produced a result: the contract version, the embed model
+        revision, and the judge model/deployment. C owns embedding compute (the recipe);
+        Discourse/B owns storing the vectors and the native HNSW index.
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok: { type: boolean, const: true }
+                  contract_version: { type: string, description: C1 contract version }
+                  embed_model: { type: string, description: e.g. bge-small-en-v1.5 + revision }
+                  judge_model: { type: string, description: e.g. gpt-5-mini }
+                  judge_deployment: { type: string, description: AI Core orchestration deployment id }
+
+  /v1/embed:
+    post:
+      operationId: embed
+      summary: Embed a query or KU candidate(s) into 384-dim vector(s)
+      description: |
+        C owns the embed RECIPE (one place, Python, under the 0.999 bench test) so the
+        candidate space matches the corpus exactly. B stores the returned vectors and
+        runs the native Discourse HNSW index/search over them — C never stores a vector.
+        Recipe (intake/embed_recipe.py): KU side "\n\n".join([summary, detail, action]),
+        empty parts dropped, stripped, capped 2048 chars, NO prefix. Query side prepends
+        "Represent this sentence for searching relevant passages: ".
+        Single item -> one vector; {items:[...]} -> {vectors:[...]} same order (loader/re-embed).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/EmbedQueryRequest"
+                - $ref: "#/components/schemas/EmbedKuRequest"
+                - $ref: "#/components/schemas/EmbedBatchRequest"
+      responses:
+        "200":
+          description: one vector for a single item, or {vectors:[...]} for a batch
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Vector"
+                  - $ref: "#/components/schemas/EmbedBatchResponse"
+        "503": { $ref: "#/components/responses/Upstream" }
+
+  /v1/judge:
+    post:
+      operationId: judge
+      summary: LLM judge over retrieved candidates; may abstain
+      description: |
+        Single AI Core LLM call (gpt-5-mini) reads candidates[:JUDGE_TOP_N(20)] and
+        returns the best 1-5, best first, or abstains (kept=[]). Fail-safe: on any
+        token/http/parse/timeout error returns the first 5 unjudged (abstained=false,
+        fail_safe=true). Wall-clock cap 25s (retrieval/judge.py).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/JudgeRequest" }
+      responses:
+        "200":
+          description: kept candidate ids in rank order, or abstention
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/JudgeResponse" }
+
+  /v1/intake/gate:
+    post:
+      operationId: intakeGate
+      summary: Is this text SAP-relevant?
+      description: |
+        Regex product detection over the text; if 0 products (or weak-only
+        {IAS,SAP}) and escalation on, one yes/no LLM call. Fails OPEN (sap_relevant
+        true on LLM error). tags are NOT consumed (intake/sap_gate.py).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GateRequest" }
+      responses:
+        "200":
+          description: relevance verdict
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/GateResponse" }
+
+  /v1/intake/distill:
+    post:
+      operationId: intakeDistill
+      summary: Distill a Q&A into a tripartite insight
+      description: |
+        LLM produces {summary(<=500), detail(<=8000), action(<=2000)} — the cq
+        Insight, exactly three fields (intake/distill.py). domains are NOT produced
+        here; detected_products is echoed so the caller can assemble domains as
+        [*tags, *detected_products.lower()] (fallback ["sap"]). languages/frameworks
+        are not populated by distill today and are omitted (D1).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DistillRequest" }
+      responses:
+        "200":
+          description: the insight
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DistillResponse" }
+        "503": { $ref: "#/components/responses/Upstream" }
+
+  /v1/intake/decide:
+    post:
+      operationId: intakeDecide
+      summary: create / merge(duplicate) / reject, given a draft and its neighbours
+      description: |
+        Band from nearest neighbour distance (intake/decide.py + config.py):
+        distance<=dup_max(0.10) -> near_dup -> duplicate; distance>=novel_min(0.30)
+        -> novel -> create; in between -> gray -> one judge call, then ReAct
+        (<=react_max_steps 3) if unsure. Neighbours arrive in the request (no DB).
+        If supersedes is set, force create (skip dedup).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/DecideRequest" }
+      responses:
+        "200":
+          description: the decision
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DecideResponse" }
+
+  /v1/edits/classify:
+    post:
+      operationId: editsClassify
+      summary: "[v0/unstable] Classify a KU edit as cosmetic or substantive, per field (C6)"
+      description: |
+        v0 — this is the ONE endpoint with no existing SAGE source to copy; the plan
+        marks C6 "new code". Shape is a best guess and may move as C6 is built, so it
+        is exempt from the full 3-approval version bump until C6 lands (then it freezes).
+        Judges each changed field. Tag rules are fixed (not LLM): a domain tag added
+        is substantive; a domain tag removed is scope-narrow; a pattern tag change is
+        metadata. overall is substantive if any field is substantive.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EditClassifyRequest" }
+      responses:
+        "200":
+          description: per-field + overall verdict
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EditClassifyResponse" }
+
+  /v1/confidence:
+    post:
+      operationId: confidence
+      summary: Effective confidence + freshness + contested for a KU
+      description: |
+        Pure math over the unit state passed in (mcp/governance.py).
+        effective = clamp01(stored*decay(age) + provenance_bonus + usage_term).
+        decay: age<=grace(30d)->1; else floor(0.60)+(1-floor)*0.5^((age-grace)/halflife(180d)).
+        provenance_bonus = 0.10*((1-0.30)*s/(s+3) + 0.30*e/(e+3)), s/e = distinct by/env.
+        usage_term = 0.10*tanh((accepted+applications-rejected)/5.0); 0 if usage omitted.
+        freshness: age<=90 fresh, >=365 stale, else aging. contested: has evidence/
+        confirmations AND flags. usage is OPTIONAL — include it to fold the retrieval
+        ranking term into the same number (D2); omit for the panel-only value.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ConfidenceRequest" }
+      responses:
+        "200":
+          description: governance signals
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ConfidenceResponse" }
+
+components:
+  responses:
+    Upstream:
+      description: an upstream LLM/embedder call failed (not a client error)
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              detail: { type: string }
+
+  schemas:
+    Vector:
+      type: array
+      minItems: 384
+      maxItems: 384
+      items: { type: number, format: float }
+
+    EmbedQueryRequest:
+      type: object
+      required: [kind, text]
+      properties:
+        kind: { type: string, const: query }
+        text: { type: string }
+
+    EmbedKuRequest:
+      type: object
+      required: [kind, ku]
+      properties:
+        kind: { type: string, const: ku }
+        ku:   { $ref: "#/components/schemas/Insight" }
+
+    EmbedBatchRequest:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          minItems: 1
+          items:
+            oneOf:
+              - $ref: "#/components/schemas/EmbedQueryRequest"
+              - $ref: "#/components/schemas/EmbedKuRequest"
+
+    EmbedBatchResponse:
+      type: object
+      required: [vectors]
+      properties:
+        vectors:
+          type: array
+          description: one vector per input item, same order
+          items: { $ref: "#/components/schemas/Vector" }
+
+    Insight:
+      type: object
+      required: [summary, detail, action]
+      properties:
+        summary: { type: string, maxLength: 500 }
+        detail:  { type: string, maxLength: 8000 }
+        action:  { type: string, maxLength: 2000 }
+
+    DetectedProduct:
+      type: string
+      description: canonical SAP product names detected by the gate (intake/sap_gate.py, 27)
+      enum:
+        [BTP, CAP, ABAP, LeanIX, "S/4HANA", HANA, Fiori, UI5, Datasphere,
+         "Integration Suite", Build, Gateway, IAS, XSUAA, SuccessFactors, Ariba,
+         Concur, SAC, Kyma, "Cloud Foundry", Joule, "AI Core", "Cloud SDK",
+         Hyperspace, SAP]
+
+    EvidenceItem:
+      type: object
+      description: one entry of extensions["cq:evidence"]
+      required: [tier]
+      properties:
+        tier: { type: string, enum: [tested, applied, reasoned] }
+        by:   { type: string, description: submitter handle }
+        env:  { type: string }
+        at:   { type: string, format: date-time }
+
+    Flag:
+      type: object
+      required: [reason]
+      properties:
+        reason: { type: string, enum: [stale, incorrect, duplicate] }
+        detail: { type: string, maxLength: 1000 }
+        duplicate_of: { type: string, pattern: "^ku_[0-9a-f]{32}$" }
+
+    Candidate:
+      type: object
+      description: a retrieved neighbour. distance = cosine distance, lower=closer.
+      required: [id, summary, detail, action, domains, distance]
+      properties:
+        id:      { type: string, pattern: "^ku_[0-9a-f]{32}$" }
+        summary: { type: string }
+        detail:  { type: string }
+        action:  { type: string }
+        domains: { type: array, items: { type: string } }
+        distance: { type: number, format: float, description: cosine distance (>=0) }
+
+    JudgeRequest:
+      type: object
+      required: [query, candidates]
+      properties:
+        query: { type: string }
+        candidates:
+          type: array
+          maxItems: 20
+          items: { $ref: "#/components/schemas/Candidate" }
+        top_n: { type: integer, default: 20 }
+
+    JudgeResponse:
+      type: object
+      required: [abstained, kept, fail_safe]
+      properties:
+        abstained: { type: boolean, description: "true iff the LLM returned FINAL:[]" }
+        fail_safe: { type: boolean, description: "true iff an error forced subset[:5]" }
+        kept:
+          type: array
+          maxItems: 5
+          items:
+            type: object
+            required: [id, rank]
+            properties:
+              id:   { type: string, pattern: "^ku_[0-9a-f]{32}$" }
+              rank: { type: integer, minimum: 0 }
+
+    GateRequest:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string, description: usually question + "\n\n" + answer }
+
+    GateResponse:
+      type: object
+      required: [sap_relevant, detected_products]
+      properties:
+        sap_relevant: { type: boolean }
+        reason: { type: string }
+        detected_products:
+          type: array
+          items: { $ref: "#/components/schemas/DetectedProduct" }
+        escalated: { type: boolean, description: true iff the yes/no LLM was invoked }
+
+    DistillRequest:
+      type: object
+      required: [question, answer]
+      properties:
+        question: { type: string, minLength: 1 }
+        answer:   { type: string, minLength: 1 }
+        tags: { type: array, items: { type: string }, description: echoed into domains by caller }
+
+    DistillResponse:
+      type: object
+      required: [insight, detected_products]
+      properties:
+        insight: { $ref: "#/components/schemas/Insight" }
+        detected_products:
+          type: array
+          items: { $ref: "#/components/schemas/DetectedProduct" }
+
+    DecideRequest:
+      type: object
+      required: [draft, neighbours]
+      properties:
+        draft: { $ref: "#/components/schemas/Insight" }
+        neighbours:
+          type: array
+          description: nearest-first (ascending distance), typically top_k=8
+          items: { $ref: "#/components/schemas/Candidate" }
+        supersedes:
+          type: string
+          pattern: "^ku_[0-9a-f]{32}$"
+          description: if set, force create (skip dedup)
+
+    DecideResponse:
+      type: object
+      required: [action, band]
+      properties:
+        action: { type: string, enum: [create, duplicate, rejected_non_sap] }
+        band:   { type: string, enum: [near_dup, gray, novel, "n/a"] }
+        duplicate_of: { type: [string, "null"], pattern: "^ku_[0-9a-f]{32}$" }
+        distance: { type: [number, "null"], format: float }
+        judge_used:  { type: boolean, default: false }
+        react_steps: { type: integer, default: 0 }
+        reason: { type: [string, "null"] }
+
+    FieldChange:
+      type: object
+      description: before/after of the mutable KU fields
+      properties:
+        summary: { type: string }
+        detail:  { type: string }
+        action:  { type: string }
+        domains: { type: array, items: { type: string } }
+        languages: { type: array, items: { type: string } }
+        frameworks: { type: array, items: { type: string } }
+        pattern: { type: string }
+
+    EditClassifyRequest:
+      type: object
+      required: [before, after]
+      properties:
+        before: { $ref: "#/components/schemas/FieldChange" }
+        after:  { $ref: "#/components/schemas/FieldChange" }
+
+    EditClassifyResponse:
+      type: object
+      required: [overall, per_field]
+      properties:
+        overall: { type: string, enum: [cosmetic, substantive] }
+        per_field:
+          type: object
+          additionalProperties:
+            type: string
+            enum: [cosmetic, substantive, scope-narrow, metadata]
+
+    ConfidenceRequest:
+      type: object
+      required: [stored, now]
+      properties:
+        stored: { type: number, format: float, minimum: 0, maximum: 1, description: evidence.confidence }
+        confirmations: { type: integer, default: 1 }
+        first_observed: { type: [string, "null"], format: date-time }
+        last_confirmed: { type: [string, "null"], format: date-time }
+        evidence:
+          type: array
+          items: { $ref: "#/components/schemas/EvidenceItem" }
+        flags:
+          type: array
+          items: { $ref: "#/components/schemas/Flag" }
+        usage:
+          type: object
+          description: optional; folds the retrieval usage_term into effective (D2)
+          properties:
+            accepted: { type: integer, default: 0 }
+            applications: { type: integer, default: 0 }
+            rejected: { type: integer, default: 0 }
+        now: { type: string, format: date-time }
+
+    ConfidenceResponse:
+      type: object
+      required: [effective, freshness, contested]
+      properties:
+        effective: { type: number, format: float, minimum: 0, maximum: 1 }
+        freshness: { type: string, enum: [fresh, aging, stale] }
+        age_days: { type: [number, "null"], format: float }
+        decay_factor: { type: number, format: float }
+        provenance_bonus: { type: number, format: float }
+        usage_term: { type: number, format: float, description: 0 when usage omitted }
+        contested: { type: boolean }
+        verification:
+          type: object
+          properties:
+            distinct_submitters: { type: integer }
+            distinct_envs: { type: integer }
+            tier_counts: { type: object, additionalProperties: { type: integer } }
+            total: { type: integer }
+        contested_detail:
+          type: object
+          properties:
+            evidence_count: { type: integer }
+            flag_count: { type: integer }
+            flag_reasons: { type: object, additionalProperties: { type: integer } }

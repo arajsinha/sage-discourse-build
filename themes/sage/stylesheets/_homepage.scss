@@ -1,0 +1,60 @@
+// SAGE — homepage layout scaffold. Full-bleed wrapper + page-level grid.
+// Values from _tokens.scss only; no hardcoded colors or magic numbers.
+
+// Full-bleed: the custom-homepage outlet already sits outside the content
+// column. Setting --d-main-content-gap: 0 (scoped to body.sage-homepage)
+// removes the outer padding so .sage-home runs edge-to-edge. Bands span the
+// full viewport width with a generous inline padding; a high max-width keeps
+// the layout from stretching absurdly on ultrawide monitors.
+.sage-home {
+  width: 100%;
+
+  // Use (nearly) the full viewport; only cap on ultrawide so text columns
+  // don't become unreadably long.
+  --sage-home-max-width: 1760px;
+  --sage-home-band-padding-inline: clamp(1rem, 3vw, 2.5rem);
+
+  // --- Hero band: 2-col (main content left, contributors rail right) ---
+  &__hero-band {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 22rem);
+    gap: 2rem;
+    max-width: var(--sage-home-max-width);
+    margin-inline: auto;
+    padding-inline: var(--sage-home-band-padding-inline);
+    padding-block: 2rem;
+
+    // Collapse to single column on narrow viewports.
+    @media (width <= 900px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  // --- Domains row: full-width horizontal strip ---
+  &__domains-row {
+    max-width: var(--sage-home-max-width);
+    margin-inline: auto;
+    padding-inline: var(--sage-home-band-padding-inline);
+    padding-block: 1.5rem;
+  }
+
+  // --- 3-col band: three equal columns ---
+  &__three-col-band {
+    max-width: var(--sage-home-max-width);
+    margin-inline: auto;
+    padding-inline: var(--sage-home-band-padding-inline);
+    padding-block: 2rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+
+    // 2-col on medium, 1-col on small.
+    @media (width <= 900px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (width <= 600px) {
+      grid-template-columns: 1fr;
+    }
+  }
+}

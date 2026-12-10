@@ -1,0 +1,81 @@
+# SAGE theme settings. Homepage content lives here so an admin can retune it
+# without touching code. Defaults seed the prototype's SAP content.
+# Keys in this file are readable by component scripts via virtual:theme.
+
+# --- Hero band ---
+hero_title:
+  type: string
+  default: "The SAP knowledge network"
+
+hero_subtitle:
+  type: string
+  default: "Answers from the community, powered by real experience"
+
+hero_tagline:
+  type: string
+  default: "Ask · Browse · Contribute"
+
+# --- Search chips (quick-query shortcuts shown below the hero search input) ---
+search_chips:
+  type: list
+  default: "CAP authentication|Kyma API Rule|HANA connection|SAPUI5 routing|Destinations|ABAP CDS"
+
+# --- Section visibility toggles ---
+hero_show:
+  type: bool
+  default: true
+
+domains_show:
+  type: bool
+  default: true
+
+trending_show:
+  type: bool
+  default: true
+
+recent_show:
+  type: bool
+  default: true
+
+contributors_show:
+  type: bool
+  default: true
+
+# --- Section row limits ---
+domains_limit:
+  type: integer
+  default: 6
+
+trending_limit:
+  type: integer
+  default: 5
+
+recent_limit:
+  type: integer
+  default: 6
+
+contributors_limit:
+  type: integer
+  default: 5
+
+# --- Stat strip tiles (maps to live Discourse about.json counts) ---
+# source must be one of: topics | posts | users | likes
+stat_tiles:
+  type: objects
+  schema:
+    name: tile
+    properties:
+      key:
+        type: string
+        required: true
+      label:
+        type: string
+        required: true
+      source:
+        type: string
+        required: true
+  default:
+    - { key: "topics", label: "Knowledge units", source: "topics" }
+    - { key: "posts", label: "Answers", source: "posts" }
+    - { key: "users", label: "Members", source: "users" }
+    - { key: "likes", label: "Likes", source: "likes" }

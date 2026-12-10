@@ -1,0 +1,17 @@
+plugins:
+  sage_enabled:
+    default: true
+    client: true
+  # URL of the stateless mechanisms service (contract C1). Derives confidence/freshness/etc.
+  sage_mechanisms_url:
+    default: "http://sage-mechanisms:8090"
+  sage_mechanisms_timeout_ms:
+    default: 30000
+  # Keep the SAGE community theme as the site default across deploys. The image
+  # re-seeds its own baked theme as default on every boot; when this is on, the
+  # plugin re-asserts the configured theme as default if present. Turn off to
+  # let an admin pick the default theme manually.
+  sage_lock_default_theme:
+    default: true
+  sage_default_theme_name:
+    default: "SAGE Forum"

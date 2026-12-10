@@ -1,0 +1,16 @@
+[project]
+name = "sage-mechanisms"
+version = "0.1.0"
+description = "SAGE mechanisms service — stateless judge/intake/confidence/edit-classify (contract C1)"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110",
+    "pydantic>=2",
+    "uvicorn[standard]>=0.27",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx", "schemathesis>=3"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

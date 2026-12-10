@@ -1,0 +1,161 @@
+// SAGE Forum — topic list. Ported from the prototype's homepage conversations
+// table plus the site-wide /latest list. Category pills, filled product tag,
+// simple tags, poster cluster. Values from _tokens.scss.
+.topic-list {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    padding: 12px 4px;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 15.6px;
+    color: var(--table-head);
+    text-transform: uppercase;
+    text-align: center;
+    border-bottom: 1px solid var(--primary-200);
+  }
+
+  th.default {
+    text-align: left;
+    padding: 12px 4px 12px 12px;
+    font-size: 16px;
+    line-height: 19.2px;
+    letter-spacing: 1px;
+  }
+
+  .topic-list-item {
+    border-bottom: 1px solid var(--primary-200);
+    background: transparent;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--primary-100);
+    }
+  }
+
+  td {
+    padding: 12px 4px;
+    font-size: 16px;
+    line-height: 19.2px;
+    color: var(--table-head);
+    vertical-align: middle;
+  }
+
+  a.title {
+    font-size: 15px;
+    line-height: 18px;
+    font-weight: 400;
+    color: var(--primary);
+  }
+}
+
+// Second line under a title: category pill + tags + product tag.
+.custom-topic-list .link-bottom-line {
+  margin-top: 9px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 13.93px;
+  line-height: 19.5px;
+}
+
+// Category pill — bordered, uppercase, no coloured square.
+.badge-category__wrapper {
+  display: inline-flex;
+  align-items: center;
+  height: 25px;
+  padding: 4px 8px;
+  border: 1px solid var(--pill-border);
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  line-height: 15.4px;
+  font-weight: 500;
+  letter-spacing: 0.44px;
+  text-transform: uppercase;
+  color: var(--primary);
+
+  .badge-category {
+    padding: 0;
+    color: inherit;
+    font: inherit;
+  }
+
+  .badge-category::before,
+  .badge-category__icon,
+  .emoji {
+    display: none;
+  }
+}
+
+// Simple (plain) tags — underlined grey.
+.discourse-tag.simple,
+.discourse-tag.simple a {
+  font-size: 12.13px;
+  line-height: 17px;
+  color: var(--primary-700);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+// Filled "product" tag pill.
+.discourse-tag.product {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: var(--sage-tag-fill);
+  color: #000;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+// Poster cluster: up to 5 small circles in a 2-col grid.
+.posters-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 24px);
+  gap: 0 4px;
+  justify-content: center;
+}
+
+.avatar {
+  border-radius: 50%;
+}
+
+.topic-list .posters-grid .avatar {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: #fff;
+  line-height: 1;
+}
+
+.topic-list td .number.hot {
+  font-weight: 700;
+}
+
+// --- Categories grid (site categories page) ---
+.category-boxes-with-topics,
+.categories-list {
+  background: var(--band-grey);
+}
+
+// --- Search page results ---
+.search-results .fps-result {
+  .topic-title {
+    font-size: 18.4px;
+    line-height: 22px;
+    font-weight: 400;
+  }
+
+  .blurb {
+    color: var(--primary-700);
+  }
+}

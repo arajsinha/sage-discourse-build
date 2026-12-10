@@ -1,0 +1,42 @@
+// SAGE — base layer. Mirrors the @layer base block from the SAGE app's
+// index.css. Sets font, background and text defaults using the token sheet.
+html {
+  font-family: var(--font-sans);
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--font-mono);
+}
+
+// Full-bleed on ALL routes: core caps the content in #main-outlet-wrapper.wrap
+// + #main-outlet with a centered max-width, leaving large side gutters and
+// pushing the sidebar off the left edge. Un-cap site-wide so content runs
+// edge-to-edge and the sidebar stays flush-left everywhere.
+#main-outlet-wrapper.wrap {
+  max-width: none;
+}
+
+#main-outlet {
+  max-width: none;
+}
+
+// Homepage manages its own section edges, so drop the outer padding there.
+// Other routes keep core's padding for comfortable sidebar/content spacing.
+body.sage-homepage {
+  #main-outlet-wrapper.wrap {
+    padding: 0;
+  }
+
+  #main-outlet {
+    padding-top: 0;
+    padding-inline: 0;
+  }
+}

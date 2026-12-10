@@ -1,0 +1,36 @@
+[
+  {
+    "name": "distill_basic",
+    "description": "Q&A distilled into the tripartite insight (3 fields only). detected_products echoed so caller builds domains.",
+    "request": {
+      "question": "How do I enable the discourse-solved plugin so accepted answers are marked?",
+      "answer": "Install discourse-solved, enable it in site settings, grant the category 'allow accepted answers', then users with TL2+ can mark a reply as the solution.",
+      "tags": ["discourse", "configuration"]
+    },
+    "response": {
+      "insight": {
+        "summary": "Enable discourse-solved to mark accepted answers",
+        "detail": "The discourse-solved plugin lets a topic have an accepted answer. It must be installed and enabled in site settings, and the category must allow accepted answers.",
+        "action": "Install discourse-solved, enable it in site settings, set the category to allow accepted answers; TL2+ users can then mark a reply as the solution."
+      },
+      "detected_products": []
+    }
+  },
+  {
+    "name": "distill_sap_product",
+    "description": "SAP Q&A: products detected and echoed; caller will build domains = tags + products.lower().",
+    "request": {
+      "question": "Why does my CAP app on Kyma return 401 when calling another service?",
+      "answer": "You need principal propagation: configure the destination with a JWT bearer token forwarding and ensure the XSUAA instance trusts the IAS issuer.",
+      "tags": ["auth"]
+    },
+    "response": {
+      "insight": {
+        "summary": "CAP-on-Kyma 401 on service-to-service call: use principal propagation",
+        "detail": "A 401 between services usually means the caller's identity isn't propagated. The destination must forward the JWT bearer token and the XSUAA instance must trust the IAS issuer.",
+        "action": "Configure the destination for JWT bearer token forwarding (principal propagation) and establish trust between XSUAA and the IAS issuer."
+      },
+      "detected_products": ["CAP", "Kyma", "XSUAA", "IAS"]
+    }
+  }
+]

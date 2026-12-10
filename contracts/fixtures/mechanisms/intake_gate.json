@@ -1,0 +1,35 @@
+[
+  {
+    "name": "gate_strong_product",
+    "description": "Text clearly names a strong SAP product (CAP, BTP) -> sap_relevant true, no LLM escalation.",
+    "request": {"text": "How do I bind an XSUAA instance to a CAP service deployed on BTP Cloud Foundry?"},
+    "response": {
+      "sap_relevant": true,
+      "reason": "",
+      "detected_products": ["CAP", "XSUAA", "BTP", "Cloud Foundry"],
+      "escalated": false
+    }
+  },
+  {
+    "name": "gate_non_sap_rejected",
+    "description": "No SAP product detected; LLM escalation says not SAP -> sap_relevant false.",
+    "request": {"text": "How do I center a div in CSS using flexbox?"},
+    "response": {
+      "sap_relevant": false,
+      "reason": "no SAP product detected",
+      "detected_products": [],
+      "escalated": true
+    }
+  },
+  {
+    "name": "gate_weak_only_escalates_true",
+    "description": "Only weak products {IAS, SAP} named -> escalate to LLM, which confirms SAP-relevant (fails open on ambiguity).",
+    "request": {"text": "Our SAP landscape uses IAS for login; how should the token audience be configured?"},
+    "response": {
+      "sap_relevant": true,
+      "reason": "",
+      "detected_products": ["IAS", "SAP"],
+      "escalated": true
+    }
+  }
+]

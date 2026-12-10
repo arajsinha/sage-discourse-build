@@ -1,0 +1,18 @@
+# SAGE on Discourse — workstream ownership (IMPLEMENTATION.md §4)
+# GitHub reads .github/CODEOWNERS in preference to the root file, so the root
+# stays byte-identical to upstream for clean merges.
+#
+# Reviews here are INFORMATIONAL (auto-request), not required — self-merge is
+# allowed. The hard gate is the core-change guard (.github/workflows/sage-*),
+# not review. See sage/DECISIONS.md 2026-12-01 (reverses plan §3).
+#
+# A=Abhishek @I763124  B=Roshan @I578095  C=Aryan @I586826
+
+/contracts/        @I763124 @I578095 @I586826
+/deploy/           @I763124
+/sage/import/      @I763124
+/sage/ops/         @I763124
+/plugins/discourse-sage-reputation/  @I763124
+/plugins/discourse-sage/  @I578095
+/sage/mechanisms/  @I586826
+/sage/bench/       @I586826

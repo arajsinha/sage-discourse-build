@@ -1,0 +1,15 @@
+// SAGE Forum — common entry. Tokens first (they define every custom property),
+// then base, then component partials. Each partial keeps all selectors that
+// target Discourse markup in one place, so an upgrade breaks visibly in one file.
+
+@import "tokens";
+@import "base";
+@import "header";
+@import "sidebar";
+@import "buttons";
+@import "homepage";
+@import "topic-list";
+@import "topic";
+@import "profile";
+@import "footer";
+@import "motion";

@@ -1,0 +1,14 @@
+[
+  {
+    "name": "health_ok",
+    "description": "Liveness + running versions. embed_model (C owns embed compute), judge_model/deployment identify what produced results.",
+    "request": {},
+    "response": {
+      "ok": true,
+      "contract_version": "1.1.0-draft",
+      "embed_model": "bge-small-en-v1.5",
+      "judge_model": "gpt-5-mini",
+      "judge_deployment": "d4de8e15737d9e06"
+    }
+  }
+]

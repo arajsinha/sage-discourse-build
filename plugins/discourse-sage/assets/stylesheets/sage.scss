@@ -1,0 +1,264 @@
+// SAGE knowledge-panel + profile + analytics styles.
+// Additive, scoped under sage-* classnames so they never touch Discourse core
+// or collide with theme work.
+
+// ── Item 1: KU "Knowledge at a glance" card (rendered after post content) ──
+.sage-ku-panel {
+  margin: 1em 0;
+  padding: 0.75em 1em;
+  border: 1px solid var(--primary-low, #e9e9e9);
+  border-left: 4px solid var(--tertiary, #08c);
+  border-radius: 6px;
+  background: var(--primary-very-low, #f8f8f8);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin-bottom: 0.5em;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--font-up-1, 1.1em);
+    font-weight: 700;
+  }
+
+  &__type {
+    margin-left: auto;
+    padding: 0.1em 0.5em;
+    border-radius: 10px;
+    background: var(--primary-low, #e9e9e9);
+    font-size: var(--font-down-2, 0.8em);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  &__confidence {
+    margin-bottom: 0.6em;
+  }
+
+  &__confidence-number {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5em;
+  }
+
+  &__confidence-value {
+    font-size: 2.2em;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--tertiary, #08c);
+  }
+
+  &__confidence-unit {
+    font-size: 0.5em;
+    font-weight: 700;
+  }
+
+  &__confidence-label {
+    font-size: var(--font-down-1, 0.9em);
+    color: var(--primary-medium, #666);
+  }
+
+  &__confidence-stored {
+    margin-top: 0.2em;
+    font-size: var(--font-down-2, 0.8em);
+    color: var(--primary-medium, #666);
+  }
+
+  &__meter {
+    height: 6px;
+    margin: 0.4em 0;
+    border-radius: 3px;
+    background: var(--primary-low, #e9e9e9);
+    overflow: hidden;
+  }
+
+  &__meter-fill {
+    height: 100%;
+    background: var(--tertiary, #08c);
+  }
+
+  &__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4em;
+    margin: 0.5em 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__related {
+    margin-top: 0.75em;
+    padding-top: 0.5em;
+    border-top: 1px solid var(--primary-low, #e9e9e9);
+  }
+
+  &__related-title {
+    margin: 0 0 0.3em;
+    font-size: var(--font-down-1, 0.9em);
+    font-weight: 700;
+    color: var(--primary-medium, #666);
+  }
+
+  &__related-list {
+    margin: 0;
+    padding-left: 1.2em;
+  }
+}
+
+// Trust / signal badges shared look.
+.sage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.15em 0.55em;
+  border-radius: 12px;
+  font-size: var(--font-down-2, 0.8em);
+  font-weight: 600;
+  background: var(--primary-low, #e9e9e9);
+  color: var(--primary, #222);
+
+  &--freshness-fresh {
+    background: var(--success-low, #e4f3e4);
+    color: var(--success, #0a0);
+  }
+  &--freshness-aging {
+    background: #fdf2d0;
+    color: #8a6d00;
+  }
+  &--freshness-stale {
+    background: var(--danger-low, #fbe4e4);
+    color: var(--danger, #c00);
+  }
+  &--accepted {
+    background: var(--success-low, #e4f3e4);
+    color: var(--success, #0a0);
+  }
+  &--contested {
+    background: var(--danger-low, #fbe4e4);
+    color: var(--danger, #c00);
+  }
+}
+
+// ── Item 2: "SAP SO Standing" profile section ──
+.sage-profile {
+  &__heading {
+    font-weight: 700;
+  }
+
+  &__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1em;
+    margin: 0.3em 0 0.6em;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__stat {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__stat-value {
+    font-size: var(--font-up-2, 1.3em);
+    font-weight: 800;
+  }
+
+  &__stat--reputation .sage-profile__stat-value {
+    color: var(--tertiary, #08c);
+  }
+
+  &__stat-label {
+    font-size: var(--font-down-2, 0.8em);
+    color: var(--primary-medium, #666);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  &__tags,
+  &__badges {
+    margin-top: 0.4em;
+  }
+
+  &__tags-label,
+  &__badges-label {
+    display: block;
+    margin-bottom: 0.25em;
+    font-size: var(--font-down-1, 0.9em);
+    color: var(--primary-medium, #666);
+  }
+
+  &__tag,
+  &__badge {
+    display: inline-block;
+    margin: 0 0.3em 0.3em 0;
+    padding: 0.15em 0.55em;
+    border-radius: 12px;
+    background: var(--primary-low, #e9e9e9);
+    font-size: var(--font-down-1, 0.9em);
+  }
+
+  &__tag {
+    background: var(--tertiary-low, #d4ecf5);
+  }
+}
+
+.sage-card-standing {
+  &__value {
+    font-weight: 700;
+  }
+}
+
+// ── Item 3: analytics view ──
+.sage-analytics {
+  &__window {
+    color: var(--primary-medium, #666);
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  &__cell {
+    vertical-align: middle;
+  }
+
+  &__count {
+    display: inline-block;
+    min-width: 2.5em;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__bar {
+    display: inline-block;
+    width: 60%;
+    height: 10px;
+    margin-left: 0.5em;
+    border-radius: 5px;
+    background: var(--primary-low, #e9e9e9);
+    overflow: hidden;
+    vertical-align: middle;
+  }
+
+  &__bar-fill {
+    display: block;
+    height: 100%;
+
+    &--agent {
+      background: var(--tertiary, #08c);
+    }
+    &--human {
+      background: var(--success, #0a0);
+    }
+  }
+
+  &__totals {
+    margin-top: 1em;
+    color: var(--primary-medium, #666);
+  }
+}

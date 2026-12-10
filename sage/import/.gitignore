@@ -1,0 +1,5 @@
+# migration extract output — real KU content + SO names, never commit
+*.jsonl
+*.json
+*.txt
+*.sql

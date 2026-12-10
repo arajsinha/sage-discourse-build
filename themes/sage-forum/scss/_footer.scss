@@ -1,0 +1,95 @@
+// SAGE Forum — full-width pre-footer + footer. Ported from the prototype;
+// rendered site-wide via the below-footer outlet (outside the content frame).
+// Values from _tokens.scss.
+.prefooter {
+  margin-top: 36px;
+  background: var(--primary);
+  color: var(--secondary);
+
+  &__container {
+    max-width: 1275px;
+    margin: 0 auto;
+    padding: 56px 24px;
+  }
+
+  h2 {
+    font-size: 44px;
+    line-height: 52.8px;
+    font-weight: 500;
+    letter-spacing: -0.6px;
+  }
+
+  &__support-row {
+    margin-top: 39px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+}
+
+.support-card {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 158px;
+  padding: 32px;
+  background: var(--secondary);
+  color: var(--primary);
+  border-radius: var(--radius-xl);
+
+  .txt {
+    flex: 1;
+  }
+
+  h3 {
+    font-size: 22px;
+    line-height: 30px;
+    font-weight: 400;
+  }
+
+  p {
+    margin: 6px 0 0;
+    font-size: 15px;
+    line-height: 24px;
+    color: var(--primary-700);
+  }
+}
+
+.sage-footer {
+  background: var(--primary);
+  color: var(--secondary);
+
+  &__inner {
+    max-width: 1275px;
+    margin: 0 auto;
+    border-top: 1px solid #444;
+    padding: 80px 24px 40px;
+  }
+
+  &__cols {
+    display: grid;
+    grid-template-columns: 109px repeat(5, 1fr);
+    gap: 0;
+
+    h4 {
+      margin: 0 0 30px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    a {
+      display: block;
+      font-size: 15px;
+      line-height: 44px;
+      color: var(--secondary);
+    }
+  }
+
+  &__bottom {
+    margin-top: 120px;
+    display: flex;
+    align-items: center;
+    gap: 80px;
+    font-size: 13px;
+  }
+}

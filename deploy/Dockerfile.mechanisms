@@ -1,0 +1,11 @@
+# SAGE mechanisms service (contract C1) — stateless FastAPI (judge/intake/confidence/edit).
+# Build: docker buildx build --platform linux/amd64 -f deploy/Dockerfile.mechanisms \
+#          -t <REGISTRY>/sage-mechanisms:latest --push sage/mechanisms
+FROM python:3.12-slim
+WORKDIR /app
+COPY pyproject.toml ./
+RUN pip install --no-cache-dir fastapi "uvicorn[standard]" pydantic httpx
+COPY app ./app
+EXPOSE 8090
+# AICORE_* + JUDGE_* come from the Kyma Secret (sage-aicore) at runtime.
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8090"]

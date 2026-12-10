@@ -1,0 +1,76 @@
+.sage-expert-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.25em;
+  padding: 0.15em;
+  border-radius: 50%;
+  background: var(--tertiary-low);
+  color: var(--tertiary);
+  font-size: var(--font-down-2);
+
+  .d-icon {
+    color: var(--tertiary);
+  }
+}
+
+.sage-ask-an-expert {
+  margin-bottom: 1em;
+  padding: 0.75em 1em;
+  border: 1px solid var(--primary-low);
+  border-radius: var(--d-border-radius);
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    margin: 0 0 0.5em;
+    font-size: var(--font-0);
+  }
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.sage-leaderboard-page {
+  max-width: 48em;
+  margin: 1.5em auto;
+  padding: 0 1em;
+
+  &__title {
+    margin-bottom: 1em;
+  }
+}
+
+.sage-leaderboard {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 0.5em 1em;
+    text-align: left;
+    border-bottom: 1px solid var(--primary-low);
+  }
+
+  th {
+    color: var(--primary-medium);
+    font-weight: 700;
+  }
+
+  &__rank {
+    width: 4em;
+  }
+
+  &__score {
+    width: 6em;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}

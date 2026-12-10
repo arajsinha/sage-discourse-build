@@ -1,0 +1,6 @@
+{
+  "name": "discourse-sage-reputation",
+  "about": "Tag-scoped reputation and automatic subject-matter-expert grants.",
+  "version": "0.1.0",
+  "authors": "SAGE (workstream A)"
+}
